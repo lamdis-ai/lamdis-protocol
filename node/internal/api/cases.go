@@ -257,6 +257,7 @@ func (h *Host) registerCases(acct *Account, mux *http.ServeMux) {
 			return
 		}
 		h.logf("cases: %s opened %s (%d pages)", acct.ID, c.ID, len(c.Docs))
+		h.funnelStep(acct, StepCaseStart)
 		h.readCase(acct, c.ID)
 		out(w, c)
 	})
@@ -399,9 +400,10 @@ func (h *Host) registerCases(acct *Account, mux *http.ServeMux) {
 		io.WriteString(w, letterHTML(c, c.Letter, false))
 	})
 	mux.HandleFunc("POST /app/api/cases/{id}/invite", func(w http.ResponseWriter, r *http.Request) {
-		var draft bool
+		var draft, made bool
 		c, err := st.Update(r.PathValue("id"), func(c *cases.Case) error {
 			if c.DoctorCap == "" {
+				made = true
 				c.DoctorCap = cases.NewCap()
 				c.Doctor.Invited = h.now().UTC()
 				c.Log(h.now(), "You made a link for your doctor's office.")
@@ -413,6 +415,9 @@ func (h *Host) registerCases(acct *Account, mux *http.ServeMux) {
 		if err != nil {
 			fail(w, http.StatusNotFound, "That case isn't here.")
 			return
+		}
+		if made {
+			h.funnelStep(acct, StepDoctorLink)
 		}
 		if draft {
 			h.draftLMN(acct, c.ID)
@@ -428,6 +433,7 @@ func (h *Host) registerCases(acct *Account, mux *http.ServeMux) {
 			Note    string `json:"note"`
 		}
 		decode(r, &in)
+		var sent bool
 		if in.Date == "" {
 			in.Date = h.now().Format("2006-01-02")
 		}
@@ -441,6 +447,9 @@ func (h *Host) registerCases(acct *Account, mux *http.ServeMux) {
 		c, err := st.Update(r.PathValue("id"), func(c *cases.Case) error {
 			switch in.Kind {
 			case "sent":
+				if c.Sent == "" {
+					sent = true
+				}
 				c.Sent = in.Date
 				c.StepsDone["send"] = true
 				c.Log(h.now(), "You sent your appeal on "+cases.HumanDate(in.Date)+".")
@@ -473,6 +482,9 @@ func (h *Host) registerCases(acct *Account, mux *http.ServeMux) {
 		if err != nil {
 			fail(w, http.StatusBadRequest, capitalize(err.Error()))
 			return
+		}
+		if sent {
+			h.funnelStep(acct, StepSent)
 		}
 		out(w, c)
 	})
@@ -667,7 +679,9 @@ func (h *Host) readCase(acct *Account, caseID string) {
 			mu.Unlock()
 			st.PutText(caseID, id, t)
 		})
+		firstRead := false
 		_, uerr := st.Update(caseID, func(saved *cases.Case) error {
+			wasRead := anyRead(saved)
 			// Keep anything the person did meanwhile; take what was read.
 			saved.Facts, saved.Plan, saved.Denial, saved.Odds = c.Facts, c.Plan, c.Denial, c.Odds
 			if saved.Answers["plan_source"] != "" {
@@ -689,9 +703,13 @@ func (h *Host) readCase(acct *Account, caseID string) {
 				saved.Log(h.now(), "Lamdis read your pages.")
 			}
 			saved.Status, saved.Error = cases.StatusReady, ""
+			firstRead = !wasRead && anyRead(saved)
 			cases.Refresh(saved, h.now())
 			return nil
 		})
+		if firstRead && uerr == nil {
+			h.funnelStep(acct, StepReadDone)
+		}
 		if uerr != nil {
 			h.logf("cases: %s %s save after read: %v", acct.ID, caseID, uerr)
 		}
@@ -744,6 +762,7 @@ func (h *Host) draftLetter(acct *Account, caseID string) {
 			return
 		}
 		l, err := e.Draft(ctx, c, func(id string) string { return st.Text(caseID, id) })
+		firstLetter := false
 		st.Update(caseID, func(saved *cases.Case) error {
 			saved.Updated = h.now().UTC()
 			if err != nil {
@@ -751,11 +770,15 @@ func (h *Host) draftLetter(acct *Account, caseID string) {
 				saved.Letter.Status, saved.Letter.Error = "error", "We couldn't draft the letter just now. Try again."
 				return nil
 			}
+			firstLetter = len(saved.Letter.Sentences) == 0
 			saved.Letter = l
 			saved.Log(h.now(), fmt.Sprintf("Lamdis drafted your appeal: %d of %d facts checked against your documents.", l.Checked.Verified, l.Checked.Facts))
 			cases.Refresh(saved, h.now())
 			return nil
 		})
+		if firstLetter && err == nil {
+			h.funnelStep(acct, StepLetterDone)
+		}
 	})
 	if !started {
 		// Something else is running on this case (most likely a read);
@@ -865,7 +888,9 @@ func (h *Host) registerDoctor(mux *http.ServeMux) {
 			return
 		}
 		st := cases.For(acct.Dir)
+		firstUpload := false
 		st.Update(c.ID, func(c *cases.Case) error {
+			firstUpload = !c.Doctor.Uploaded
 			if !c.HasDoc(ref.ID) {
 				c.Docs = append(c.Docs, cases.Doc{ID: ref.ID, Name: ref.Name, Type: ref.Type, Kind: cases.KindDoctorLetter,
 					AddedBy: "doctor", Added: h.now().UTC()})
@@ -877,6 +902,9 @@ func (h *Host) registerDoctor(mux *http.ServeMux) {
 			return nil
 		})
 		h.logf("cases: %s %s doctor upload", acct.ID, c.ID)
+		if firstUpload {
+			h.funnelStep(acct, StepDoctorUp)
+		}
 		if h.allowCase(acct.Dir, "read") == nil {
 			h.readCase(acct, c.ID)
 		}

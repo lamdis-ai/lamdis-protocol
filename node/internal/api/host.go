@@ -95,6 +95,9 @@ type Host struct {
 	Now  func() time.Time
 	Logf func(format string, args ...any)
 
+	// funnel counts product steps in aggregate (funnel.go).
+	funnel *Funnel
+
 	mu       sync.Mutex
 	accounts map[string]*Account
 	secret   []byte
@@ -513,6 +516,10 @@ func (h *Host) resolve(r *http.Request) (*Account, error) {
 // Handler is the whole hosted surface.
 func (h *Host) Handler() http.Handler {
 	mux := http.NewServeMux()
+	if h.funnel == nil {
+		h.funnel = newFunnel(h.Root)
+	}
+	mux.HandleFunc("GET /ops/stats", h.handleOpsStats)
 	if h.devices == nil {
 		h.devices = newDeviceHub()
 		if h.Browser != nil {
@@ -610,6 +617,7 @@ func (h *Host) Handler() http.Handler {
 			writeStatusJSON(w, http.StatusUnauthorized, map[string]any{"error": err.Error()})
 			return
 		}
+		h.funnelVisit(acct, r)
 		acct.mux.ServeHTTP(w, r)
 	})
 

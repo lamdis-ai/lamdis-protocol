@@ -147,6 +147,18 @@ label.lbl{display:block;font-weight:600;margin:10px 0 6px}
 var view=document.getElementById("view");
 var state={cases:null,caseId:null,c:null,pages:[],timer:null,openCite:null,email:null};
 
+// ---- where this visit came from ----
+// utm_source/utm_content from the address the app was opened at (the lamdis.ai
+// buttons add them). Sent with API calls so the server can count, in aggregate,
+// which page sent people; nothing else about the visit is sent. See docs/funnel.md.
+var from=(function(){
+  var q=new URLSearchParams(location.search),s=q.get("utm_source"),c=q.get("utm_content"),v="";
+  if(s){v="utm_source="+encodeURIComponent(s)+(c?"&utm_content="+encodeURIComponent(c):"");try{localStorage.setItem("lamdis.from",v)}catch(e){}
+    try{["utm_source","utm_medium","utm_content","utm_campaign","utm_term"].forEach(function(k){q.delete(k)});var qs=q.toString();history.replaceState(null,"",location.pathname+(qs?"?"+qs:"")+location.hash)}catch(e){}}
+  else{try{v=localStorage.getItem("lamdis.from")||""}catch(e){}}
+  return v;
+})();
+
 // ---- auth ----
 function token(){try{return localStorage.getItem("lamdis.session")||localStorage.getItem("lamdis.guest")||""}catch(e){return ""}}
 function setToken(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -161,6 +173,7 @@ function api(path,opts,retried){
   return start().then(function(tok){
     used=tok;
     var h={"Authorization":"Bearer "+tok};
+    if(from)h["X-Lamdis-From"]=from;
     if(opts.json!==undefined){h["Content-Type"]="application/json";opts.body=JSON.stringify(opts.json)}
     return fetch("/app/api/"+path,{method:opts.method||(opts.body?"POST":"GET"),headers:h,body:opts.body});
   }).then(function(r){

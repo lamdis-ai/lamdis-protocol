@@ -119,7 +119,13 @@ func TestHostedAccountIsAPortableNode(t *testing.T) {
 	if w := call(handler, "GET", "/app/api/me", as(t, key, claims, "sam-subject", "sam@example.com"), ""); w.Code != http.StatusOK {
 		t.Fatalf("me: %d %s", w.Code, w.Body.String())
 	}
-	entries, _ := os.ReadDir(h.Root)
+	all, _ := os.ReadDir(h.Root)
+	var entries []os.DirEntry
+	for _, e := range all {
+		if e.IsDir() { // host-wide files such as .funnel.json sit beside the accounts
+			entries = append(entries, e)
+		}
+	}
 	if len(entries) != 1 {
 		t.Fatalf("expected one account directory, got %d", len(entries))
 	}
