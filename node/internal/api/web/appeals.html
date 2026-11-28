@@ -162,10 +162,14 @@ var from=(function(){
 // ---- auth ----
 function token(){try{return localStorage.getItem("lamdis.session")||localStorage.getItem("lamdis.guest")||""}catch(e){return ""}}
 function setToken(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var starting=null;
 function start(){
   if(token())return Promise.resolve(token());
-  return fetch("/app/api/start",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"})
-    .then(function(r){return r.json()}).then(function(j){if(!j.token)throw new Error(j.error||"Could not start.");setToken("lamdis.guest",j.token);return j.token});
+  // One start at a time: the first screen makes two calls at once, and each used to make its own guest.
+  if(!starting)starting=fetch("/app/api/start",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"})
+    .then(function(r){return r.json()}).then(function(j){if(!j.token)throw new Error(j.error||"Could not start.");setToken("lamdis.guest",j.token);return j.token})
+    .finally(function(){starting=null});
+  return starting;
 }
 function api(path,opts,retried){
   opts=opts||{};
