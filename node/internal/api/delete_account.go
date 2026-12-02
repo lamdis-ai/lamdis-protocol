@@ -23,6 +23,10 @@ func (h *Host) handleDeleteAccount(w http.ResponseWriter, r *http.Request) {
 		writeStatusJSON(w, http.StatusUnauthorized, map[string]any{"error": err.Error()})
 		return
 	}
+	if e, _ := actorOf(r); e != "" {
+		writeStatusJSON(w, http.StatusForbidden, map[string]any{"error": "Only the workspace owner can do that."})
+		return
+	}
 	var in struct {
 		Confirm string `json:"confirm"`
 	}
@@ -73,6 +77,10 @@ func (h *Host) handleReport(w http.ResponseWriter, r *http.Request) {
 	me, err := h.resolve(r)
 	if err != nil {
 		writeStatusJSON(w, http.StatusUnauthorized, map[string]any{"error": err.Error()})
+		return
+	}
+	if e, _ := actorOf(r); e != "" {
+		writeStatusJSON(w, http.StatusForbidden, map[string]any{"error": "Only the workspace owner can do that."})
 		return
 	}
 	var in struct {

@@ -116,6 +116,10 @@ func (h *Host) handlePasskeyRegisterBegin(w http.ResponseWriter, r *http.Request
 		writeStatusJSON(w, http.StatusUnauthorized, map[string]any{"error": err.Error()})
 		return
 	}
+	if e, _ := actorOf(r); e != "" {
+		writeStatusJSON(w, http.StatusForbidden, map[string]any{"error": "Only the workspace owner can do that."})
+		return
+	}
 	rp, err := h.relyingParty(r)
 	if err != nil {
 		writeJSON(w, map[string]any{"error": err.Error()})
@@ -149,6 +153,10 @@ func (h *Host) handlePasskeyRegisterFinish(w http.ResponseWriter, r *http.Reques
 	me, err := h.resolve(r)
 	if err != nil {
 		writeStatusJSON(w, http.StatusUnauthorized, map[string]any{"error": err.Error()})
+		return
+	}
+	if e, _ := actorOf(r); e != "" {
+		writeStatusJSON(w, http.StatusForbidden, map[string]any{"error": "Only the workspace owner can do that."})
 		return
 	}
 	s, ok := unstash(r.URL.Query().Get("ceremony"))
@@ -260,6 +268,10 @@ func (h *Host) handlePasskeyStatus(w http.ResponseWriter, r *http.Request) {
 	me, err := h.resolve(r)
 	if err != nil {
 		writeStatusJSON(w, http.StatusUnauthorized, map[string]any{"error": err.Error()})
+		return
+	}
+	if e, _ := actorOf(r); e != "" && r.Method == "" {
+		writeStatusJSON(w, http.StatusForbidden, map[string]any{"error": "Only the workspace owner can do that."})
 		return
 	}
 	writeJSON(w, map[string]any{"passkeys": len(readCreds(me.Dir)), "handle": h.handleOf(me)})

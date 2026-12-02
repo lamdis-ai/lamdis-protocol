@@ -83,6 +83,10 @@ const kindPack = "project.pack"
 // POST /app/api/packs/install {id, zone} sets a pack up and returns the
 // project. Installing one that is already here returns the existing project.
 func (a *App) handlePackInstall(w http.ResponseWriter, r *http.Request) {
+	if !isAdmin(r) {
+		writeStatusJSON(w, http.StatusForbidden, map[string]any{"error": "Only an admin can set up an industry."})
+		return
+	}
 	var in struct {
 		ID   string `json:"id"`
 		Zone string `json:"zone"`

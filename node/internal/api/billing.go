@@ -248,6 +248,10 @@ func (h *Host) registerBilling(acct *Account, mux *http.ServeMux) {
 			"used": casesThisMonth(acct.Dir, h.now()), "plans": Plans, "has_customer": b.Customer != "", "signed_in": strings.Contains(email(), "@")})
 	})
 	mux.HandleFunc("POST /app/api/billing/checkout", func(w http.ResponseWriter, r *http.Request) {
+		if !isAdmin(r) {
+			fail(w, http.StatusForbidden, "Only an admin can change this.")
+			return
+		}
 		if h.StripeKey == "" {
 			fail(w, http.StatusServiceUnavailable, "Billing is not switched on yet. Pilots are free in the meantime.")
 			return
@@ -318,6 +322,10 @@ func (h *Host) registerBilling(acct *Account, mux *http.ServeMux) {
 		writeJSON(w, map[string]any{"plan": activePlan(acct.Dir), "status": b.Status})
 	})
 	mux.HandleFunc("POST /app/api/billing/portal", func(w http.ResponseWriter, r *http.Request) {
+		if !isAdmin(r) {
+			fail(w, http.StatusForbidden, "Only an admin can change this.")
+			return
+		}
 		b := loadBilling(acct.Dir)
 		if h.StripeKey == "" || b.Customer == "" {
 			fail(w, http.StatusBadRequest, "There is no subscription to manage yet.")

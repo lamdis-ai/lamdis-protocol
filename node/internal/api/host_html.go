@@ -208,9 +208,9 @@ function startAsGuest(){
 
 function boot(){
   show("app");
-  var signedIn = sess && sess.id;
+  var signedIn = sess && (sess.id || sess.member || String(sess.guest||"").indexOf("m.")===0);
   var who = document.getElementById("who-email"), b = document.getElementById("signout");
-  who.textContent = signedIn ? (sess.email || "signed in") : "Not saved yet";
+  who.textContent = signedIn ? (sess.email || (sess.member ? "team member" : "signed in")) : "Not saved yet";
   b.textContent = signedIn ? "Sign out" : "Keep this";
   b.onclick = signedIn ? signOut : function(){ gateMode("keep") };
   // Say whose account this is and how it is kept, and offer the other ways.
@@ -378,6 +378,16 @@ sess = loadSession();
     return;
   }
   if(q.get("device")){ redeemDevice(q.get("device")); return }
+  if(q.get("join_team")){
+    fetch("/app/api/team/accept",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({token:q.get("join_team")})})
+      .then(function(r){return r.json()}).then(function(d){
+        if(d.error){ show("gate"); document.getElementById("err").textContent = d.error; return }
+        saveSession({ guest: d.token, member: true, email: d.email, company: d.company || "" });
+        try{ localStorage.setItem("lamdis.guest", d.token) }catch(e){}
+        location.replace(location.pathname + "#today");
+      });
+    return;
+  }
   // An invitation opened on a device that is not signed in: ask who this
   // is first, so the channel joins their real account, not a fresh guest.
   var arrive = function(){

@@ -93,6 +93,10 @@ func (h *Host) handleEmail(w http.ResponseWriter, r *http.Request) {
 		writeStatusJSON(w, http.StatusUnauthorized, map[string]any{"error": err.Error()})
 		return
 	}
+	if e, _ := actorOf(r); e != "" && r.Method != "GET" {
+		writeStatusJSON(w, http.StatusForbidden, map[string]any{"error": "Only the workspace owner can do that."})
+		return
+	}
 	if r.Method == "GET" {
 		raw, _ := os.ReadFile(filepath.Join(me.Dir, "email_confirmed"))
 		writeJSON(w, map[string]any{"email": strings.TrimSpace(string(raw)), "confirmed": len(raw) > 0, "can_send": h.Mail != nil})
@@ -137,6 +141,10 @@ func (h *Host) handleEmailConfirm(w http.ResponseWriter, r *http.Request) {
 	me, err := h.resolve(r)
 	if err != nil {
 		writeStatusJSON(w, http.StatusUnauthorized, map[string]any{"error": err.Error()})
+		return
+	}
+	if e, _ := actorOf(r); e != "" {
+		writeStatusJSON(w, http.StatusForbidden, map[string]any{"error": "Only the workspace owner can do that."})
 		return
 	}
 	var in struct {

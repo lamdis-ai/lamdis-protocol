@@ -662,7 +662,7 @@ func (h *Host) registerClaims(acct *Account, mux *http.ServeMux) {
 			c.FiledAt = now.UTC().Format("2006-01-02")
 			c.Status = claims.StatusFiled
 			c.AutoFollow = cfg.Follow
-			c.Log(now, "Approved and filed.")
+			c.Log(now, "Approved and filed by "+actorLabel(r)+".")
 			return nil
 		})
 		msg := fmt.Sprintf("Claim %d, %s filed with %s. The carrier must acknowledge by %s and answer by %s.", c.Number, c.Ref(), c.Get("carrier"),
@@ -760,6 +760,10 @@ func (h *Host) registerClaims(acct *Account, mux *http.ServeMux) {
 		full(w, c, cfg)
 	})
 	mux.HandleFunc("POST /app/api/claims/settings", func(w http.ResponseWriter, r *http.Request) {
+		if !isAdmin(r) {
+			fail(w, http.StatusForbidden, "Only an admin can change this.")
+			return
+		}
 		cfg, ok := st.Config()
 		if !ok {
 			fail(w, http.StatusNotFound, "There is no claims desk here.")

@@ -346,6 +346,7 @@ func (h *Host) load(id, email string) (*Account, error) {
 	h.registerDesks(acct, mux)
 	h.registerFill(acct, mux)
 	h.registerBilling(acct, mux)
+	h.registerTeam(acct, mux)
 	h.wireClaims(acct)
 	acct.mux = mux
 
@@ -498,9 +499,21 @@ func hostSync(ctx context.Context, dir string, s store.Store, key ed25519.Privat
 // token names a node directly; an email token is looked up, following an
 // earlier attachment when there is one.
 func (h *Host) resolve(r *http.Request) (*Account, error) {
+	// Who is acting is decided here, never by the client.
+	r.Header.Del(hdrActor)
+	r.Header.Del(hdrActorRole)
 	tok := strings.TrimSpace(strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer "))
 	if tok == "" {
 		return nil, fmt.Errorf("start first")
+	}
+	if strings.HasPrefix(tok, "m.") {
+		company, m, ok := h.readMemberSession(tok)
+		if !ok {
+			return nil, fmt.Errorf("sign in again")
+		}
+		r.Header.Set(hdrActor, m.Email)
+		r.Header.Set(hdrActorRole, m.Role)
+		return h.load(company, "")
 	}
 	if id, ok := h.readGuest(tok); ok {
 		return h.load(id, "")
@@ -588,6 +601,8 @@ func (h *Host) Handler() http.Handler {
 	mux.HandleFunc("GET /app/workspace", page)
 	// Starting is public: that is the whole point of it.
 	mux.HandleFunc("POST /app/api/start", h.handleStart)
+	// Joining a company is public: the emailed link is the proof.
+	mux.HandleFunc("POST /app/api/team/accept", h.handleTeamAccept)
 	// Redeeming a link code is public too: a machine has a keypair and a
 	// code, and nothing else.
 	mux.HandleFunc("POST /v1/link", h.LinkHandler)

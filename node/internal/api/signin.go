@@ -77,6 +77,9 @@ func (h *Host) handleSigninEmail(w http.ResponseWriter, r *http.Request) {
 	}
 	owner := h.accountByEmail(e)
 	me, _ := h.resolve(r)
+	if _, _, member := h.companyOf(e); member {
+		owner = &Account{ID: "team"} // a sign-in code, answered with the company session
+	}
 	if owner == nil {
 		if me == nil {
 			writeJSON(w, map[string]any{"error": "start first"})
@@ -162,6 +165,19 @@ func (h *Host) handleSigninEmailConfirm(w http.ResponseWriter, r *http.Request) 
 	signinMu.Lock()
 	delete(signinCodes, e)
 	signinMu.Unlock()
+	if company, m, ok := h.companyOf(e); ok {
+		if _, err := h.load(company, ""); err != nil {
+			writeJSON(w, map[string]any{"error": err.Error()})
+			return
+		}
+		tok, err := h.mintMemberSession(company, m.ID, h.now().Add(30*24*time.Hour))
+		if err != nil {
+			writeJSON(w, map[string]any{"error": "could not sign in"})
+			return
+		}
+		writeJSON(w, map[string]any{"ok": true, "token": tok})
+		return
+	}
 	owner := h.accountByEmail(e)
 	if owner == nil {
 		writeJSON(w, map[string]any{"error": "That account is no longer here."})

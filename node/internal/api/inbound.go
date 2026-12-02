@@ -144,6 +144,10 @@ func newInboundToken() string {
 }
 
 func (a *App) handleInboundSenders(w http.ResponseWriter, r *http.Request) {
+	if !isAdmin(r) {
+		writeStatusJSON(w, http.StatusForbidden, map[string]any{"error": "Only an admin can change who may email in."})
+		return
+	}
 	var in struct {
 		Senders []string `json:"senders"`
 	}

@@ -185,7 +185,7 @@ func (h *Host) sendDraft(ctx context.Context, acct *Account, d desk.Settings, r 
 		if dr.Status != "" {
 			x.Status = dr.Status
 		}
-		x.Log(now, "Emailed "+to+": "+subject)
+		x.Log(now, "Emailed "+to+": "+subject+" (sent by "+by+")")
 		return nil
 	})
 	return err
@@ -353,6 +353,10 @@ func (h *Host) registerDesks(acct *Account, mux *http.ServeMux) {
 		writeJSON(w, map[string]any{"desk": d, "records": rows, "address": addr, "can_send": h.outbox() != nil})
 	})
 	mux.HandleFunc("POST /app/api/desk/{channel}/settings", func(w http.ResponseWriter, r *http.Request) {
+		if !isAdmin(r) {
+			fail(w, http.StatusForbidden, "Only an admin can change this.")
+			return
+		}
 		d, ok := st.Desk(r.PathValue("channel"))
 		if !ok {
 			fail(w, http.StatusNotFound, "No desk in that channel.")
@@ -441,7 +445,7 @@ func (h *Host) registerDesks(acct *Account, mux *http.ServeMux) {
 				}
 				if x.Get(k) != v {
 					x.Set(k, desk.Fact{Value: v, By: "person"})
-					x.Log(now, f.Label+" set by hand.")
+					x.Log(now, f.Label+" set by "+actorLabel(r)+".")
 				}
 			}
 			if in.Status != "" && in.Status != x.Status {
@@ -455,7 +459,7 @@ func (h *Host) registerDesks(acct *Account, mux *http.ServeMux) {
 					return userError("Unknown status.")
 				}
 				x.Status = in.Status
-				x.Log(now, "Status set to "+strings.ReplaceAll(in.Status, "_", " ")+".")
+				x.Log(now, "Status set to "+strings.ReplaceAll(in.Status, "_", " ")+" by "+actorLabel(r)+".")
 			}
 			for k, v := range in.Edits {
 				if x.Edits == nil {
@@ -497,7 +501,7 @@ func (h *Host) registerDesks(acct *Account, mux *http.ServeMux) {
 		key := r.PathValue("draft")
 		for _, dr := range d.Workflow.Drafts {
 			if dr.Key == key {
-				if err := h.sendDraft(r.Context(), acct, d, rec, dr, key, "person"); err != nil {
+				if err := h.sendDraft(r.Context(), acct, d, rec, dr, key, actorLabel(r)); err != nil {
 					failErr(w, err)
 					return
 				}
