@@ -23,7 +23,7 @@ func (f *fakeBucket) List(ctx context.Context, prefix string) ([]string, error) 
 	return out, nil
 }
 func (f *fakeBucket) Get(ctx context.Context, k string) ([]byte, error) { return f.objs[k], nil }
-func (f *fakeBucket) Delete(ctx context.Context, k string) error         { delete(f.objs, k); return nil }
+func (f *fakeBucket) Delete(ctx context.Context, k string) error        { delete(f.objs, k); return nil }
 
 func mailTo(addr, from, subject string) []byte {
 	return []byte("X-SES-Spam-Verdict: PASS\r\nX-SES-Virus-Verdict: PASS\r\nFrom: " + from + "\r\nTo: " + addr +
@@ -97,10 +97,10 @@ func TestEmailInEndToEnd(t *testing.T) {
 func TestSenderRules(t *testing.T) {
 	allowed := []string{"acmefreight.com", "broker@gmail.com"}
 	for from, want := range map[string]bool{
-		"dana@acmefreight.com":     true,
-		"dana@ops.acmefreight.com": true,
-		"broker@gmail.com":         true,
-		"other@gmail.com":          false,
+		"dana@acmefreight.com":      true,
+		"dana@ops.acmefreight.com":  true,
+		"broker@gmail.com":          true,
+		"other@gmail.com":           false,
 		"x@acmefreight.com.evil.io": false,
 	} {
 		if senderAllowed(from, allowed) != want {
