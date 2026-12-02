@@ -1235,7 +1235,7 @@ function packSheet(want){var s=sheet('<header><h2>Set up for your industry</h2><
     L.querySelectorAll("[data-open]").forEach(function(b){b.onclick=function(){closeSheet();threads().then(function(){go("chan",b.getAttribute("data-open"))})}});
     L.querySelectorAll("[data-pk]").forEach(function(b){b.onclick=function(){b.disabled=true;b.textContent="Setting up…";var zone="";try{zone=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}
       api("/app/api/packs/install",{id:b.getAttribute("data-pk"),zone:zone}).then(function(r){if(r.error){alert(r.error);b.disabled=false;b.textContent="Try again";return}
-        closeSheet();claimsNav();Promise.all([threads(),loadTeam().catch(function(){})]).then(function(){go("chan",r.project)})})}})})}
+        closeSheet();claimsNav();Promise.all([threads(),loadTeam().catch(function(){})]).then(function(){go("chan",r.start||r.project)})})}})})}
 
 /* A schedule in one line: when, and what to think about. */
 function scheduleSheet(id){id=id||cur;var zone="";try{zone=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}

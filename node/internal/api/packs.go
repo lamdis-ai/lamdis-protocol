@@ -114,6 +114,9 @@ type packResult struct {
 	Channels map[string]string `json:"channels"`
 	Agents   map[string]string `json:"agents"`
 	Existing bool              `json:"existing,omitempty"`
+	// Start is where a person should land: the desk's channel when the
+	// pack has one, else the project.
+	Start string `json:"start"`
 }
 
 type userError string
@@ -234,9 +237,15 @@ func (a *App) installPack(ctx context.Context, p packs.Pack, zone string) (*pack
 			return nil, err
 		}
 		res.Channels[c.Title] = cid
+		if c.Engine != "" && res.Start == "" {
+			res.Start = cid
+		}
 		a.settled(ctx, cid)
 	}
 	a.settled(ctx, pid)
+	if res.Start == "" {
+		res.Start = pid
+	}
 	return res, nil
 }
 
