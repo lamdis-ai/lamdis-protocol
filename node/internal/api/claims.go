@@ -16,6 +16,7 @@ import (
 	"github.com/lamdis-ai/lamdis-protocol/node/internal/agent"
 	"github.com/lamdis-ai/lamdis-protocol/node/internal/cases"
 	"github.com/lamdis-ai/lamdis-protocol/node/internal/claims"
+	"github.com/lamdis-ai/lamdis-protocol/node/internal/desk"
 	protolog "github.com/lamdis-ai/lamdis-protocol/node/internal/log"
 )
 
@@ -81,6 +82,20 @@ func claimLock(acct string) *sync.Mutex {
 // wireClaims connects an account's messages to its desk.
 func (h *Host) wireClaims(acct *Account) {
 	acct.App.OnMessage = func(thread, text, from string, files []FileRef) {
+		if d, ok := desk.For(acct.Dir).Desk(thread); ok {
+			if from == "" && len(files) == 0 {
+				return
+			}
+			go func() {
+				ctx, cancel := context.WithTimeout(h.baseCtx(), 6*time.Minute)
+				defer cancel()
+				if err := h.deskIntake(ctx, acct, d, text, from, files); err != nil {
+					h.logf("desk: %s: %v", acct.ID, err)
+					h.claimNote(ctx, acct, d.Channel, "Lamdis could not read that message into the desk: "+err.Error()+". Open the desk to enter it by hand.")
+				}
+			}()
+			return
+		}
 		cfg, ok := claims.For(acct.Dir).Config()
 		if !ok || thread != cfg.Channel {
 			return
@@ -379,6 +394,7 @@ func (h *Host) FollowUps(ctx context.Context) {
 		h.mu.Unlock()
 		for _, a := range accts {
 			h.followUpAccount(ctx, a)
+			h.deskFollowUps(ctx, a)
 		}
 		select {
 		case <-ctx.Done():

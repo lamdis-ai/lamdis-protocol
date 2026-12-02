@@ -10,13 +10,15 @@ package packs
 
 import (
 	"embed"
+
 	"encoding/json"
 	"fmt"
+	"github.com/lamdis-ai/lamdis-protocol/node/internal/desk"
 	"sort"
 	"strings"
 )
 
-//go:embed data/*.json
+//go:embed data/*.json desks/*.json
 var files embed.FS
 
 // Rule is one rule the work runs on, quoted where it can be.
@@ -45,6 +47,9 @@ type Channel struct {
 	Rules []string `json:"rules,omitempty"`
 	// Starter is the first note in the channel: how to hand it a case.
 	Starter string `json:"starter"`
+	// Desk names a workflow in desks/ that runs this channel's cases as
+	// records.
+	Desk string `json:"desk,omitempty"`
 	// Engine names a built-in desk that runs this channel's cases as
 	// records (only "freight-claims" so far).
 	Engine string `json:"engine,omitempty"`
@@ -75,8 +80,28 @@ const Common = `How to work:
 
 var all map[string]Pack
 
+// Desks are the workflows a channel can run, by id.
+var Desks = map[string]desk.Workflow{}
+
 func init() {
 	all = map[string]Pack{}
+	dents, err := files.ReadDir("desks")
+	if err != nil {
+		panic(err)
+	}
+	for _, e := range dents {
+		b, _ := files.ReadFile("desks/" + e.Name())
+		var w desk.Workflow
+		dec := json.NewDecoder(strings.NewReader(string(b)))
+		dec.DisallowUnknownFields()
+		if err := dec.Decode(&w); err != nil {
+			panic(fmt.Sprintf("packs: desks/%s: %v", e.Name(), err))
+		}
+		if err := w.Validate(); err != nil {
+			panic(fmt.Sprintf("packs: desks/%s: %v", e.Name(), err))
+		}
+		Desks[w.ID] = w
+	}
 	ents, err := files.ReadDir("data")
 	if err != nil {
 		panic(err)
@@ -129,6 +154,11 @@ func (p Pack) Validate() error {
 		if c.Agent != "" && !agents[strings.ToLower(c.Agent)] {
 			return fmt.Errorf("channel %q names agent %q, which the pack does not add", c.Title, c.Agent)
 		}
+		if c.Desk != "" {
+			if _, ok := Desks[c.Desk]; !ok {
+				return fmt.Errorf("channel %q runs desk %q, which does not exist", c.Title, c.Desk)
+			}
+		}
 		for _, id := range c.Rules {
 			if !rules[id] {
 				return fmt.Errorf("channel %q quotes rule %q, which the pack does not define", c.Title, id)
@@ -170,7 +200,7 @@ func (p Pack) BriefFor(c Channel) string {
 	b.WriteString(strings.TrimSpace(c.Brief))
 	if len(c.Rules) > 0 {
 		b.WriteString("\n\nRules for this work (quote them; do not paraphrase a deadline):")
-		for _, id := range c.Rules {
+			for _, id := range c.Rules {
 			r, _ := p.Rule(id)
 			b.WriteString("\n- " + r.Title + ": " + r.Text + " (" + r.Cite)
 			if r.URL != "" {

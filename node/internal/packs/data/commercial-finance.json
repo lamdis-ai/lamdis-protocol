@@ -38,22 +38,45 @@
     {
       "title": "Stipulations",
       "agent": "Stips",
-      "brief": "Post the stip list for an approved deal, then post what arrives. Keep one table per deal: stip, status, what was received. Check each document against the stip and say cleared or why not. When the last stip clears, say the deal is ready to fund and put that to a person as a decision.",
+      "brief": "This channel runs on the Stipulations desk. Every email forwarded here and every file posted here is read into a deal record: each field quoted from its page or left blank, the documents checked off against what the deal needs, and the deadlines worked out from the rules. The desk prepares the emails and follow-ups; a person approves what goes out. You answer when someone asks you with @Stips: explain where a deal stands, what a document means, or what would strengthen it. Draft anything else as a decision.\n\nPost the stip list for an approved deal, then post what arrives. Keep one table per deal: stip, status, what was received. Check each document against the stip and say cleared or why not. When the last stip clears, say the deal is ready to fund and put that to a person as a decision.",
       "starter": "Post the stip list for a deal. The agent requests each one and checks what comes back.",
-      "sweep": "List every deal with open stips, how long each has waited, and draft one reminder per borrower or broker."
+      "sweep": "List every deal with open stips, how long each has waited, and draft one reminder per borrower or broker.",
+      "desk": "finance-stips"
     },
     {
       "title": "Reporting calendar",
       "agent": "Reporting",
-      "rules": ["ucc-lapse", "ucc-continuation", "reg-b-business"],
+      "rules": [
+        "ucc-lapse",
+        "ucc-continuation",
+        "reg-b-business"
+      ],
       "brief": "Post each loan's reporting requirements (from the loan agreement) and its UCC filing dates. Keep a calendar of everything due. Ask the borrower for each item 15 days before it is due, check what arrives against the requirement, and flag anything late. Flag every UCC financing statement six months before it lapses, since a continuation filed earlier than that is ineffective.",
       "starter": "Post the loan agreement's reporting section (or a list of what is due when) and the UCC filing dates. The agent asks for each item before it is due.",
       "sweep": "List everything due from borrowers in the next 15 days, anything late, and any UCC financing statement within six months of lapse."
     }
   ],
   "rules": [
-    { "id": "ucc-lapse", "title": "Financing statements lapse after five years", "text": "A filed financing statement is effective for five years after the date of filing, and then lapses unless continued.", "cite": "UCC § 9-515(a), (c)", "url": "https://www.law.cornell.edu/ucc/9/9-515" },
-    { "id": "ucc-continuation", "title": "When a continuation can be filed", "text": "A continuation statement may be filed only within six months before the end of the five-year period.", "cite": "UCC § 9-515(d)", "url": "https://www.law.cornell.edu/ucc/9/9-515" },
-    { "id": "reg-b-business", "title": "Adverse action notices for business credit", "text": "For a business with gross revenues of $1 million or less, a creditor must notify the applicant of action taken within 30 days after receiving a completed application, as for consumer credit, with some flexibility in how the reasons are given.", "cite": "12 CFR 1002.9(a)(3)(i)", "url": "https://www.ecfr.gov/current/title-12/section-1002.9" }
+    {
+      "id": "ucc-lapse",
+      "title": "Financing statements lapse after five years",
+      "text": "A filed financing statement is effective for five years after the date of filing, and then lapses unless continued.",
+      "cite": "UCC § 9-515(a), (c)",
+      "url": "https://www.law.cornell.edu/ucc/9/9-515"
+    },
+    {
+      "id": "ucc-continuation",
+      "title": "When a continuation can be filed",
+      "text": "A continuation statement may be filed only within six months before the end of the five-year period.",
+      "cite": "UCC § 9-515(d)",
+      "url": "https://www.law.cornell.edu/ucc/9/9-515"
+    },
+    {
+      "id": "reg-b-business",
+      "title": "Adverse action notices for business credit",
+      "text": "For a business with gross revenues of $1 million or less, a creditor must notify the applicant of action taken within 30 days after receiving a completed application, as for consumer credit, with some flexibility in how the reasons are given.",
+      "cite": "12 CFR 1002.9(a)(3)(i)",
+      "url": "https://www.ecfr.gov/current/title-12/section-1002.9"
+    }
   ]
 }

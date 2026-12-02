@@ -26,17 +26,25 @@
     {
       "title": "Notices",
       "agent": "Notices",
-      "rules": ["ca-rent-increase", "ca-entry"],
+      "rules": [
+        "ca-rent-increase",
+        "ca-entry"
+      ],
       "brief": "Post each notice needed: the property and its state, the tenant, the lease, and what the notice is for. Work out the notice period from the state rule (if it is in this brief) and the lease, and the earliest effective date given how it will be served. Draft the notice as a decision.",
       "starter": "Post the lease and say what notice you need (rent increase, entry, non-renewal) and the state. The agent works out the dates and drafts it."
     },
     {
       "title": "Deposit returns",
       "agent": "Deposits",
-      "rules": ["ca-deposit", "tx-deposit", "ny-deposit"],
-      "brief": "Post the lease, move-in and move-out reports or photos, invoices, the move-out date and the state. Build the itemized statement: each deduction, why it is damage rather than normal wear, the amount and the receipt. Work out the deadline from the state's rule and show the arithmetic. Put the statement to a person as a decision.",
+      "rules": [
+        "ca-deposit",
+        "tx-deposit",
+        "ny-deposit"
+      ],
+      "brief": "This channel runs on the Deposit returns desk. Every email forwarded here and every file posted here is read into a move-out record: each field quoted from its page or left blank, the documents checked off against what the move-out needs, and the deadlines worked out from the rules. The desk prepares the emails and follow-ups; a person approves what goes out. You answer when someone asks you with @Deposits: explain where a move-out stands, what a document means, or what would strengthen it. Draft anything else as a decision.\n\nPost the lease, move-in and move-out reports or photos, invoices, the move-out date and the state. Build the itemized statement: each deduction, why it is damage rather than normal wear, the amount and the receipt. Work out the deadline from the state's rule and show the arithmetic. Put the statement to a person as a decision.",
       "starter": "Post the lease, move-in and move-out photos, repair invoices and the move-out date. The agent builds the itemized statement and tells you the deadline.",
-      "sweep": "List every deposit return due in the next seven days, with the state rule and what is still missing."
+      "sweep": "List every deposit return due in the next seven days, with the state rule and what is still missing.",
+      "desk": "pm-deposits"
     },
     {
       "title": "Lease abstracts",
@@ -53,10 +61,40 @@
     }
   ],
   "rules": [
-    { "id": "ca-deposit", "title": "California: deposit statement within 21 days", "text": "Within 21 days after the tenant has vacated, the landlord must furnish an itemized statement of the basis for any deductions and return any remaining deposit.", "cite": "Cal. Civ. Code § 1950.5(g)(1)", "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1950.5" },
-    { "id": "tx-deposit", "title": "Texas: deposit refund within 30 days", "text": "The landlord must refund the deposit, with a written description and itemized list of deductions, on or before the 30th day after the tenant surrenders the premises.", "cite": "Tex. Prop. Code §§ 92.103, 92.104", "url": "https://statutes.capitol.texas.gov/Docs/PR/htm/PR.92.htm" },
-    { "id": "ny-deposit", "title": "New York: itemized statement within 14 days", "text": "Within 14 days after the tenant vacates, the landlord must give an itemized statement of the reasons for keeping any part of the deposit, and return the rest.", "cite": "N.Y. Gen. Oblig. Law § 7-108(1-a)(e)", "url": "https://www.nysenate.gov/legislation/laws/GOB/7-108" },
-    { "id": "ca-rent-increase", "title": "California: rent increase notice", "text": "For a month-to-month tenancy, an increase of 10% or less needs at least 30 days' written notice; an increase of more than 10% within a year needs at least 90 days. Local rent control and the statewide cap may also apply.", "cite": "Cal. Civ. Code § 827(b)", "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=827" },
-    { "id": "ca-entry", "title": "California: notice to enter", "text": "Except in an emergency, a landlord must give reasonable written notice before entering, presumed to be 24 hours.", "cite": "Cal. Civ. Code § 1954(d)", "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1954" }
+    {
+      "id": "ca-deposit",
+      "title": "California: deposit statement within 21 days",
+      "text": "Within 21 days after the tenant has vacated, the landlord must furnish an itemized statement of the basis for any deductions and return any remaining deposit.",
+      "cite": "Cal. Civ. Code § 1950.5(g)(1)",
+      "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1950.5"
+    },
+    {
+      "id": "tx-deposit",
+      "title": "Texas: deposit refund within 30 days",
+      "text": "The landlord must refund the deposit, with a written description and itemized list of deductions, on or before the 30th day after the tenant surrenders the premises.",
+      "cite": "Tex. Prop. Code §§ 92.103, 92.104",
+      "url": "https://statutes.capitol.texas.gov/Docs/PR/htm/PR.92.htm"
+    },
+    {
+      "id": "ny-deposit",
+      "title": "New York: itemized statement within 14 days",
+      "text": "Within 14 days after the tenant vacates, the landlord must give an itemized statement of the reasons for keeping any part of the deposit, and return the rest.",
+      "cite": "N.Y. Gen. Oblig. Law § 7-108(1-a)(e)",
+      "url": "https://www.nysenate.gov/legislation/laws/GOB/7-108"
+    },
+    {
+      "id": "ca-rent-increase",
+      "title": "California: rent increase notice",
+      "text": "For a month-to-month tenancy, an increase of 10% or less needs at least 30 days' written notice; an increase of more than 10% within a year needs at least 90 days. Local rent control and the statewide cap may also apply.",
+      "cite": "Cal. Civ. Code § 827(b)",
+      "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=827"
+    },
+    {
+      "id": "ca-entry",
+      "title": "California: notice to enter",
+      "text": "Except in an emergency, a landlord must give reasonable written notice before entering, presumed to be 24 hours.",
+      "cite": "Cal. Civ. Code § 1954(d)",
+      "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1954"
+    }
   ]
 }

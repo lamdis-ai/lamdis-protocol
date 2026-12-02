@@ -1,0 +1,48 @@
+{
+  "id": "insurance-intake", "title": "New business", "noun": "submission",
+  "about": "An insurance agency taking in a new commercial account: building the risk profile from the client's documents, collecting what is missing, and getting it ready to quote.",
+  "fields": [
+    {"name": "business_name", "label": "Business", "desc": "the applicant's legal business name", "required": true},
+    {"name": "contact_name", "label": "Contact", "desc": "the person at the business we deal with"},
+    {"name": "contact_email", "label": "Contact email", "desc": "the contact's email address", "type": "email", "required": true},
+    {"name": "phone", "label": "Phone", "desc": "the business phone"},
+    {"name": "address", "label": "Address", "desc": "the business's main address"},
+    {"name": "fein", "label": "FEIN", "desc": "federal employer identification number"},
+    {"name": "operations", "label": "Operations", "desc": "what the business does, in one or two sentences", "required": true},
+    {"name": "years_in_business", "label": "Years in business", "desc": "years in business", "type": "number"},
+    {"name": "revenue", "label": "Annual revenue", "desc": "annual gross sales or revenue", "type": "money"},
+    {"name": "payroll", "label": "Annual payroll", "desc": "annual payroll", "type": "money"},
+    {"name": "employees", "label": "Employees", "desc": "number of employees", "type": "number"},
+    {"name": "locations", "label": "Locations", "desc": "locations or buildings to insure"},
+    {"name": "lines", "label": "Lines requested", "desc": "the coverages asked for (general liability, property, auto, workers' comp, BOP, umbrella, cyber…)", "required": true},
+    {"name": "effective_date", "label": "Effective date", "desc": "when coverage should start", "type": "date", "required": true},
+    {"name": "current_carrier", "label": "Current carrier", "desc": "the insurer on the current policy"},
+    {"name": "current_premium", "label": "Current premium", "desc": "what the current policy costs a year", "type": "money"},
+    {"name": "losses", "label": "Losses (5 years)", "desc": "claims in the last five years: dates, types, amounts paid; or that there were none"}
+  ],
+  "docs": [
+    {"key": "application", "label": "Signed application (ACORD 125 and the line forms, or the carrier's)", "required": true},
+    {"key": "loss_runs", "label": "Loss runs for the last 3 to 5 years, from each carrier", "required": true},
+    {"key": "dec_page", "label": "Current declarations page"},
+    {"key": "schedules", "label": "Vehicle, driver, equipment or property schedules"},
+    {"key": "financials", "label": "Financial statements"}
+  ],
+  "deadlines": [
+    {"key": "quote_by", "label": "Quotes to the client by", "from": "effective_date", "days": -14, "rule": "Two weeks before the effective date leaves time to compare, bind and issue.", "met_by": ["quoted", "bound", "lost"]},
+    {"key": "effective", "label": "Coverage starts", "from": "effective_date", "rule": "The date the client needs coverage in force.", "met_by": ["bound", "lost"]}
+  ],
+  "statuses": ["intake", "collecting", "ready_to_quote", "quoted", "bound", "lost"],
+  "closed": ["bound", "lost"],
+  "drafts": [
+    {"key": "request_info", "label": "Ask the client for what is missing", "to": "contact_email", "status": "collecting",
+     "subject": "What we need to quote {{business_name}}",
+     "body": "Hi {{contact_name}},\n\nThanks for the chance to quote {{business_name}}. To get you accurate quotes for {{lines}} starting {{effective_date}}, we still need:\n\n{{missing}}\n\nYou can reply to this email with the files attached. Loss runs come from your current carrier; if it helps, tell us who to ask and we will request them for you.\n\nThanks,\n{{sender}}"}
+  ],
+  "followups": [
+    {"key": "request_info_again", "draft": "request_info", "every": 3, "while": "missing", "max": 3}
+  ],
+  "replies": [
+    {"kind": "client_sent", "desc": "the client sent documents or answers", "status": "collecting"},
+    {"kind": "client_declined", "desc": "the client is not going ahead", "status": "lost"}
+  ]
+}

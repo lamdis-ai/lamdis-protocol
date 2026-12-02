@@ -2,7 +2,7 @@
   "id": "insurance",
   "name": "Insurance",
   "project": "Agency and claims",
-  "summary": "Claim disputes, certificates, endorsement changes, loss runs and renewals.",
+  "summary": "New business intake, renewals, claim disputes, certificates and endorsement changes.",
   "intro": "This project runs the paperwork around your policies and claims. Each channel is one job with its own agent. Post a policy, a denial, a certificate request or a change request (or forward the email) and the agent starts. Nothing goes to a carrier, insured or third party until someone here approves it.",
   "agents": [
     {
@@ -24,9 +24,22 @@
   ],
   "channels": [
     {
+      "title": "New business",
+      "agent": "Certificates",
+      "desk": "insurance-intake",
+      "brief": "This channel runs on the New business desk. Every email forwarded here and every file posted here is read into a submission record: each field quoted from its page or left blank, the documents checked off against what the submission needs, and the deadlines worked out from the rules. The desk prepares the emails and follow-ups; a person approves what goes out. You answer when someone asks you with @Certificates: explain where a submission stands, what a document means, or what would strengthen it. Draft anything else as a decision.\n\nBuild the risk profile from what the client sends. When asked, summarize a submission for a carrier's underwriter.",
+      "starter": "Forward a new business request (an email from the client, an application, loss runs, a current dec page) or post the files here. The desk opens a submission, fills the risk profile from the documents with a source for every value, and lists what is still missing. Approve the request email and it goes to the client; reminders follow every three days until the file is complete."
+    },
+    {
       "title": "Claim disputes",
       "agent": "Disputes",
-      "rules": ["ca-ack", "ca-decide", "tx-ack", "tx-decide", "state-varies"],
+      "rules": [
+        "ca-ack",
+        "ca-decide",
+        "tx-ack",
+        "tx-decide",
+        "state-varies"
+      ],
       "brief": "Each dispute starts when someone posts the policy (declarations and the forms and endorsements), the carrier's letter and the claim file here, and says which state the risk is in.\n1. Summarize the claim: date of loss, what happened, amount claimed, amount paid, and the carrier's stated reason with its policy citation.\n2. Quote the policy language the carrier relied on and any coverage grant, definition or exception to an exclusion that supports the claim.\n3. Check the carrier's timing against the state's claim-handling rules if that state's rule is in this brief; otherwise ask for it.\n4. Draft a response that quotes the policy and the file. Put it to a person as a decision.",
       "starter": "Post the declarations page and policy forms, the carrier's letter, and the claim documents, and say the state. The agent quotes the policy back and drafts the response.",
       "sweep": "List every open dispute, the last carrier contact, and any state deadline the carrier has passed or will pass this week."
@@ -44,18 +57,49 @@
       "starter": "Post the change request (a new driver, vehicle or location) and the policy. The agent prepares the carrier's form and lists anything still needed."
     },
     {
-      "title": "Loss runs and renewals",
+      "title": "Renewals",
       "agent": "Renewals",
-      "brief": "Post each account coming up for renewal with its expiration date and current and prior carriers. Draft the loss run requests, track which have arrived, and when they are in, assemble the renewal submission: exposures, five-year loss summary, and what changed. Start 90 days before expiration.",
-      "starter": "Post an account with its expiration date and carriers. The agent requests the loss runs and builds the renewal submission.",
-      "sweep": "List every renewal expiring in the next 90 days, which loss runs are still missing, and what to send today."
+      "brief": "This channel runs on the Renewals desk. Every email forwarded here and every file posted here is read into a renewal record: each field quoted from its page or left blank, the documents checked off against what the renewal needs, and the deadlines worked out from the rules. The desk prepares the emails and follow-ups; a person approves what goes out. You answer when someone asks you with @Renewals: explain where a renewal stands, what a document means, or what would strengthen it. Draft anything else as a decision.\n\nPost each account coming up for renewal with its expiration date and current and prior carriers. Draft the loss run requests, track which have arrived, and when they are in, assemble the renewal submission: exposures, five-year loss summary, and what changed. Start 90 days before expiration.",
+      "starter": "Post each policy coming up for renewal (the declarations page is enough) or forward the renewal email. The desk reads the expiration date and sends the client check-ins at 90, 60 and 30 days, with your approval or on its own, your choice in the desk settings.",
+      "sweep": "List every renewal expiring in the next 90 days, which loss runs are still missing, and what to send today.",
+      "desk": "insurance-renewals"
     }
   ],
   "rules": [
-    { "id": "ca-ack", "title": "California: acknowledge within 15 days", "text": "Upon receiving notice of a claim, the insurer must acknowledge it, begin any necessary investigation, and provide forms and instructions within 15 calendar days.", "cite": "Cal. Code Regs. tit. 10, § 2695.5(e)", "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.5" },
-    { "id": "ca-decide", "title": "California: accept or deny within 40 days", "text": "The insurer must accept or deny a claim, in whole or in part, within 40 days after receiving proof of claim (or give written notice every 30 days of what more it needs).", "cite": "Cal. Code Regs. tit. 10, § 2695.7(b)-(c)", "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.7" },
-    { "id": "tx-ack", "title": "Texas: acknowledge within 15 days", "text": "Within 15 days after receiving notice of a claim, the insurer must acknowledge it, begin investigating, and request the items it reasonably believes it needs.", "cite": "Tex. Ins. Code § 542.055", "url": "https://statutes.capitol.texas.gov/Docs/IN/htm/IN.542.htm" },
-    { "id": "tx-decide", "title": "Texas: accept or reject within 15 business days", "text": "The insurer must notify the claimant in writing of acceptance or rejection within 15 business days after receiving all the items it requested (it may extend by up to 45 days with notice).", "cite": "Tex. Ins. Code § 542.056", "url": "https://statutes.capitol.texas.gov/Docs/IN/htm/IN.542.htm" },
-    { "id": "state-varies", "title": "Other states", "text": "Every state sets its own claim-handling deadlines, most following the NAIC Unfair Claims Settlement Practices model. For any other state, ask for that state's rule before stating a deadline.", "cite": "NAIC Model 900", "url": "https://content.naic.org/sites/default/files/model-law-900.pdf" }
+    {
+      "id": "ca-ack",
+      "title": "California: acknowledge within 15 days",
+      "text": "Upon receiving notice of a claim, the insurer must acknowledge it, begin any necessary investigation, and provide forms and instructions within 15 calendar days.",
+      "cite": "Cal. Code Regs. tit. 10, § 2695.5(e)",
+      "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.5"
+    },
+    {
+      "id": "ca-decide",
+      "title": "California: accept or deny within 40 days",
+      "text": "The insurer must accept or deny a claim, in whole or in part, within 40 days after receiving proof of claim (or give written notice every 30 days of what more it needs).",
+      "cite": "Cal. Code Regs. tit. 10, § 2695.7(b)-(c)",
+      "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.7"
+    },
+    {
+      "id": "tx-ack",
+      "title": "Texas: acknowledge within 15 days",
+      "text": "Within 15 days after receiving notice of a claim, the insurer must acknowledge it, begin investigating, and request the items it reasonably believes it needs.",
+      "cite": "Tex. Ins. Code § 542.055",
+      "url": "https://statutes.capitol.texas.gov/Docs/IN/htm/IN.542.htm"
+    },
+    {
+      "id": "tx-decide",
+      "title": "Texas: accept or reject within 15 business days",
+      "text": "The insurer must notify the claimant in writing of acceptance or rejection within 15 business days after receiving all the items it requested (it may extend by up to 45 days with notice).",
+      "cite": "Tex. Ins. Code § 542.056",
+      "url": "https://statutes.capitol.texas.gov/Docs/IN/htm/IN.542.htm"
+    },
+    {
+      "id": "state-varies",
+      "title": "Other states",
+      "text": "Every state sets its own claim-handling deadlines, most following the NAIC Unfair Claims Settlement Practices model. For any other state, ask for that state's rule before stating a deadline.",
+      "cite": "NAIC Model 900",
+      "url": "https://content.naic.org/sites/default/files/model-law-900.pdf"
+    }
   ]
 }

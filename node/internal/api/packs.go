@@ -10,6 +10,7 @@ import (
 
 	"github.com/lamdis-ai/lamdis-protocol/node/internal/agent"
 	"github.com/lamdis-ai/lamdis-protocol/node/internal/claims"
+	"github.com/lamdis-ai/lamdis-protocol/node/internal/desk"
 	protolog "github.com/lamdis-ai/lamdis-protocol/node/internal/log"
 	"github.com/lamdis-ai/lamdis-protocol/node/internal/packs"
 )
@@ -207,6 +208,13 @@ func (a *App) installPack(ctx context.Context, p packs.Pack, zone string) (*pack
 			b.Chime = []string{per}
 			b.MainQuiet = true
 		}
+		if c.Desk != "" {
+			b.Chime = nil
+			b.MainQuiet = true
+			if err := desk.For(a.DataDir).SaveDesk(desk.Settings{Channel: cid, Workflow: packs.Desks[c.Desk], Follow: true}); err != nil {
+				return nil, err
+			}
+		}
 		if c.Engine == "freight-claims" {
 			// The desk reads what arrives and posts its own lines; the agent
 			// answers when someone asks it with @, so nothing is said twice.
@@ -237,7 +245,7 @@ func (a *App) installPack(ctx context.Context, p packs.Pack, zone string) (*pack
 			return nil, err
 		}
 		res.Channels[c.Title] = cid
-		if c.Engine != "" && res.Start == "" {
+		if (c.Engine != "" || c.Desk != "") && res.Start == "" {
 			res.Start = cid
 		}
 		a.settled(ctx, cid)

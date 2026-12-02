@@ -1,0 +1,40 @@
+{
+  "id": "logistics-onboarding", "title": "Carrier onboarding", "noun": "carrier",
+  "about": "A freight broker or shipper onboarding carriers and keeping their insurance current.",
+  "fields": [
+    {"name": "carrier_name", "label": "Carrier", "desc": "the carrier's legal name", "required": true},
+    {"name": "contact_email", "label": "Contact email", "desc": "the carrier's contact email", "type": "email", "required": true},
+    {"name": "mc_number", "label": "MC", "desc": "the MC number", "ref": true},
+    {"name": "dot_number", "label": "USDOT", "desc": "the USDOT number", "ref": true},
+    {"name": "coi_expiration", "label": "Insurance expires", "desc": "the earliest expiration date on the certificate of insurance", "type": "date"},
+    {"name": "auto_limit", "label": "Auto liability", "desc": "the auto liability limit", "type": "money"},
+    {"name": "cargo_limit", "label": "Cargo", "desc": "the cargo limit", "type": "money"}
+  ],
+  "docs": [
+    {"key": "w9", "label": "W-9", "required": true},
+    {"key": "coi", "label": "Certificate of insurance naming you as certificate holder", "required": true},
+    {"key": "authority", "label": "Operating authority (MC/DOT)", "required": true},
+    {"key": "agreement", "label": "Signed carrier agreement", "required": true}
+  ],
+  "deadlines": [
+    {"key": "renew", "label": "Ask for the renewed certificate", "from": "coi_expiration", "days": -30, "rule": "Thirty days before the certificate lapses.", "met_by": ["inactive"]},
+    {"key": "lapse", "label": "Insurance lapses", "from": "coi_expiration", "rule": "Do not tender loads past this date without a new certificate.", "met_by": ["inactive"]}
+  ],
+  "statuses": ["collecting", "approved", "inactive"],
+  "closed": ["inactive"],
+  "drafts": [
+    {"key": "packet", "label": "Ask for the onboarding packet", "to": "contact_email", "status": "collecting",
+     "subject": "Carrier setup with {{company}}",
+     "body": "Hello,\n\nTo set {{carrier_name}} up to haul for us, we still need:\n\n{{missing}}\n\nReply to this email with the files attached.\n\n{{sender}}"},
+    {"key": "renew", "label": "Ask for the renewed certificate", "to": "contact_email",
+     "subject": "{{carrier_name}}: certificate of insurance expires {{coi_expiration}}",
+     "body": "Hello,\n\nThe certificate of insurance we have for {{carrier_name}} expires on {{coi_expiration}}. Please send the renewed certificate, naming {{company}} as certificate holder, so we can keep tendering loads.\n\n{{sender}}"}
+  ],
+  "followups": [
+    {"key": "packet_again", "draft": "packet", "every": 2, "while": "missing", "max": 3},
+    {"key": "auto_renew", "draft": "renew", "at": "renew", "before": 0, "max": 1}
+  ],
+  "replies": [
+    {"kind": "carrier_sent", "desc": "the carrier sent documents", "status": "collecting"}
+  ]
+}

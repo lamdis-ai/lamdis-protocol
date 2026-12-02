@@ -1,0 +1,40 @@
+{
+  "id": "energy-renewals", "title": "Contract renewals", "noun": "contract",
+  "about": "An energy broker or facility team keeping supply contracts from rolling over: notice windows, usage data and the next bid.",
+  "fields": [
+    {"name": "client", "label": "Client", "desc": "the customer or site owner", "required": true},
+    {"name": "contact_email", "label": "Contact email", "desc": "the client contact's email", "type": "email", "required": true},
+    {"name": "site", "label": "Site", "desc": "the service address"},
+    {"name": "utility", "label": "Utility", "desc": "the local utility"},
+    {"name": "account_number", "label": "Account", "desc": "the utility account number", "ref": true},
+    {"name": "supplier", "label": "Supplier", "desc": "the current energy supplier"},
+    {"name": "rate", "label": "Rate", "desc": "the contract rate, as written"},
+    {"name": "contract_end", "label": "Contract ends", "desc": "the date the supply contract ends", "type": "date", "required": true},
+    {"name": "notice_days", "label": "Notice period (days)", "desc": "how many days' notice the contract requires to cancel or not renew", "type": "number"}
+  ],
+  "docs": [
+    {"key": "contract", "label": "The supply contract", "required": true},
+    {"key": "bill", "label": "A recent utility bill", "required": true},
+    {"key": "loa", "label": "Signed letter of authorization", "required": true}
+  ],
+  "deadlines": [
+    {"key": "bid", "label": "Start the next bid", "from": "contract_end", "days": -180, "rule": "Six months out gives suppliers time to price the site.", "met_by": ["renewed", "switched"]},
+    {"key": "notice", "label": "Last day to give notice", "from": "contract_end", "minus_field": "notice_days", "rule": "From the contract's notice clause; miss it and many contracts roll to a variable rate.", "met_by": ["renewed", "switched"]},
+    {"key": "end", "label": "Contract ends", "from": "contract_end", "rule": "The current contract's end date.", "met_by": ["renewed", "switched"]}
+  ],
+  "statuses": ["upcoming", "bidding", "renewed", "switched"],
+  "closed": ["renewed", "switched"],
+  "drafts": [
+    {"key": "start_bid", "label": "Ask for what the bid needs", "to": "contact_email", "status": "bidding",
+     "subject": "{{site}}: time to price your next energy contract",
+     "body": "Hi,\n\nYour supply contract with {{supplier}} for {{site}} ends {{contract_end}}, and notice is due by {{deadline:notice}}. To get you prices now, while there is time to choose, we need:\n\n{{missing}}\n\n{{sender}}"}
+  ],
+  "followups": [
+    {"key": "auto_bid", "draft": "start_bid", "at": "bid", "before": 0, "max": 1},
+    {"key": "start_bid_again", "draft": "start_bid", "every": 7, "while": "missing", "max": 3}
+  ],
+  "replies": [
+    {"kind": "client_sent", "desc": "the client sent the bill, LOA or contract", "status": "bidding"},
+    {"kind": "client_chose", "desc": "the client chose an offer or renewed", "status": "renewed"}
+  ]
+}

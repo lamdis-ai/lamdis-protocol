@@ -1,0 +1,40 @@
+{
+  "id": "mortgage-conditions", "title": "Loan file", "noun": "loan",
+  "about": "A mortgage processor keeping a loan file moving: the disclosure clock, the borrower's documents, and the underwriting conditions.",
+  "fields": [
+    {"name": "borrower_name", "label": "Borrower", "desc": "the borrower's full name", "required": true},
+    {"name": "borrower_email", "label": "Borrower email", "desc": "the borrower's email", "type": "email", "required": true},
+    {"name": "loan_number", "label": "Loan", "desc": "the loan number", "ref": true, "required": true},
+    {"name": "application_date", "label": "Application date", "desc": "the date the creditor received the application", "type": "date", "required": true},
+    {"name": "closing_date", "label": "Closing date", "desc": "the scheduled closing (consummation) date", "type": "date"},
+    {"name": "property", "label": "Property", "desc": "the subject property address"},
+    {"name": "loan_amount", "label": "Loan amount", "desc": "the loan amount", "type": "money"},
+    {"name": "conditions", "label": "Open conditions", "desc": "the underwriting conditions still outstanding, as written"}
+  ],
+  "docs": [
+    {"key": "bank_statements", "label": "Two most recent bank statements, all pages", "required": true},
+    {"key": "pay_stubs", "label": "Pay stubs covering the last 30 days", "required": true},
+    {"key": "w2", "label": "W-2s for the last two years", "required": true},
+    {"key": "id", "label": "Photo ID", "required": true},
+    {"key": "insurance", "label": "Homeowners insurance binder"},
+    {"key": "gift_letter", "label": "Gift letter, if any funds are a gift"}
+  ],
+  "deadlines": [
+    {"key": "le", "label": "Loan Estimate delivered or mailed by", "from": "application_date", "days": 3, "business": "general", "rule": "No later than the third business day after the creditor receives the application.", "cite": "12 CFR 1026.19(e)(1)(iii)", "met_by": ["le_sent", "collecting", "submitted", "clear_to_close", "cd_sent", "closed", "withdrawn"]},
+    {"key": "cd", "label": "Closing Disclosure received by", "from": "closing_date", "days": -3, "business": "specific", "rule": "The consumer must receive the Closing Disclosure no later than three business days before consummation (business days here count Saturdays, not Sundays or federal holidays).", "cite": "12 CFR 1026.19(f)(1)(ii), 1026.2(a)(6)", "met_by": ["cd_sent", "closed", "withdrawn"]}
+  ],
+  "statuses": ["application", "le_sent", "collecting", "submitted", "clear_to_close", "cd_sent", "closed", "withdrawn"],
+  "closed": ["closed", "withdrawn"],
+  "drafts": [
+    {"key": "request_docs", "label": "Ask the borrower for documents", "to": "borrower_email", "status": "collecting",
+     "subject": "Documents for your loan {{loan_number}}",
+     "body": "Hi {{borrower_name}},\n\nTo keep your loan on schedule, we still need:\n\n{{missing}}\n\nPlease send every page of each statement, even the blank ones; underwriters return partial statements. You can reply to this email with the files attached.\n\nThanks,\n{{sender}}"}
+  ],
+  "followups": [
+    {"key": "request_docs_again", "draft": "request_docs", "every": 2, "while": "missing", "max": 4}
+  ],
+  "replies": [
+    {"kind": "borrower_sent", "desc": "the borrower sent documents", "status": "collecting"},
+    {"kind": "borrower_question", "desc": "the borrower asks a question"}
+  ]
+}

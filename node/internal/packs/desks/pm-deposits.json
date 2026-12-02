@@ -1,0 +1,38 @@
+{
+  "id": "pm-deposits", "title": "Deposit returns", "noun": "move-out",
+  "about": "A property manager returning a security deposit with an itemized statement inside the state's deadline.",
+  "fields": [
+    {"name": "tenant_name", "label": "Tenant", "desc": "the tenant's name", "required": true},
+    {"name": "tenant_email", "label": "Tenant email", "desc": "the tenant's email", "type": "email", "required": true},
+    {"name": "property", "label": "Property", "desc": "the unit address", "required": true, "ref": true},
+    {"name": "state", "label": "State", "desc": "the two-letter state the property is in", "required": true},
+    {"name": "move_out_date", "label": "Moved out", "desc": "the date the tenant vacated or surrendered the unit", "type": "date", "required": true},
+    {"name": "deposit", "label": "Deposit", "desc": "the security deposit held", "type": "money", "required": true},
+    {"name": "deductions", "label": "Deductions", "desc": "each deduction with its amount and reason, damage beyond normal wear only"},
+    {"name": "refund", "label": "Refund", "desc": "the amount being returned", "type": "money"}
+  ],
+  "docs": [
+    {"key": "lease", "label": "The lease", "required": true},
+    {"key": "move_in", "label": "Move-in condition report or photos"},
+    {"key": "move_out", "label": "Move-out photos", "required": true},
+    {"key": "invoices", "label": "Repair or cleaning invoices"}
+  ],
+  "deadlines": [
+    {"key": "return_by", "label": "Statement and refund due", "from": "move_out_date", "by_field": "state",
+     "by_value": {"CA": 21, "TX": 30, "NY": 14, "WA": 30, "GA": 30, "MA": 30, "NJ": 30},
+     "rule": "The state's deadline to send the itemized statement and return the rest: CA 21 days, TX 30, NY 14, WA 30, GA 30, MA 30, NJ 30. Other states: check the statute and record the date yourself.",
+     "cite": "Cal. Civ. Code 1950.5(g); Tex. Prop. Code 92.103; N.Y. Gen. Oblig. Law 7-108(1-a)(e); RCW 59.18.280; O.C.G.A. 44-7-34; M.G.L. c.186 §15B(4); N.J.S.A. 46:8-21.1",
+     "met_by": ["statement_sent", "closed"]}
+  ],
+  "statuses": ["open", "statement_sent", "disputed", "closed"],
+  "closed": ["closed"],
+  "drafts": [
+    {"key": "statement", "label": "Itemized statement to the tenant", "to": "tenant_email", "status": "statement_sent",
+     "subject": "Security deposit statement for {{property}}",
+     "body": "Dear {{tenant_name}},\n\nThis is the itemized statement for your security deposit of {{deposit}} for {{property}}, following your move-out on {{move_out_date}}.\n\nDeductions:\n{{deductions}}\n\nAmount returned to you: {{refund}}\n\nCopies of the receipts and invoices for the deductions are available on request. If you have questions, reply to this email.\n\n{{sender}}"}
+  ],
+  "replies": [
+    {"kind": "tenant_dispute", "desc": "the tenant disputes a deduction", "status": "disputed"},
+    {"kind": "tenant_ok", "desc": "the tenant accepts or confirms receipt", "status": "closed"}
+  ]
+}

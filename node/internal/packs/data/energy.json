@@ -42,15 +42,23 @@
       "starter": "Post the supplier offers you received. The agent lines them up on the same terms and shows which ones are not like for like."
     },
     {
-      "title": "Renewal calendar",
+      "title": "Contract renewals",
       "agent": "Renewals",
-      "rules": ["contract-notice"],
-      "brief": "Post each supply contract. Record the start, end, notice window and auto-renewal terms, quoting the clause. Keep a calendar. Flag each contract 180 days before it ends and again before its notice window closes.",
+      "rules": [
+        "contract-notice"
+      ],
+      "brief": "This channel runs on the Contract renewals desk. Every email forwarded here and every file posted here is read into a contract record: each field quoted from its page or left blank, the documents checked off against what the contract needs, and the deadlines worked out from the rules. The desk prepares the emails and follow-ups; a person approves what goes out. You answer when someone asks you with @Renewals: explain where a contract stands, what a document means, or what would strengthen it. Draft anything else as a decision.\n\nPost each supply contract. Record the start, end, notice window and auto-renewal terms, quoting the clause. Keep a calendar. Flag each contract 180 days before it ends and again before its notice window closes.",
       "starter": "Post your supply contracts. The agent pulls every end date and notice window and keeps them in front of you.",
-      "sweep": "List every contract ending in the next 180 days and every notice window closing in the next 30, with the clause that sets it."
+      "sweep": "List every contract ending in the next 180 days and every notice window closing in the next 30, with the clause that sets it.",
+      "desk": "energy-renewals"
     }
   ],
   "rules": [
-    { "id": "contract-notice", "title": "Notice and renewal terms come from the contract", "text": "Supply contracts set their own end dates, notice windows and auto-renewal terms, and state rules on renewals differ. Quote the contract's clause for every date; when a contract is silent, ask.", "cite": "The supply contract on file" }
+    {
+      "id": "contract-notice",
+      "title": "Notice and renewal terms come from the contract",
+      "text": "Supply contracts set their own end dates, notice windows and auto-renewal terms, and state rules on renewals differ. Quote the contract's clause for every date; when a contract is silent, ask.",
+      "cite": "The supply contract on file"
+    }
   ]
 }

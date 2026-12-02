@@ -939,16 +939,64 @@ function claimSheet(id){var s=sheet('<header><h2 id="c-title">Claim</h2><p id="c
     var rec=s.querySelector("#c-rec");if(rec)rec.onclick=function(){api("/app/api/claims/"+encodeURIComponent(id)+"/record",{status:s.querySelector("#c-rs").value,amount:parseFloat((s.querySelector("#c-ra").value||"0").replace(/[$,]/g,""))||0}).then(draw)};
     var oth=s.querySelector("#c-other");if(oth)oth.onclick=function(){if(confirm("Mark this claim as filed today? Its carrier deadlines start now."))api("/app/api/claims/"+encodeURIComponent(id)+"/record",{status:"filed"}).then(draw)}};
   api("/app/api/claims/"+encodeURIComponent(id)).then(draw)}
-function claimsNav(){api("/app/api/claims").then(function(d){window._clChan=d&&d.enabled?d.channel:"";var n=$("nav-claims");if(!n)return;n.hidden=!(d&&d.enabled);n.onclick=claimsDesk}).catch(function(){})}
+/* Desks: every desk in the account, its queue, and one record. */
+function lab(x){return String(x||"").replace(/_/g," ")}
+function desksSheet(){var s=sheet('<header><h2>Desks</h2><p>Each desk turns what arrives in its channel into records, with deadlines and the emails that move them.</p></header><section id="dk-list"><p class="hint">Loading…</p></section><footer><span class="spacer"></span><button class="btn" data-x>Close</button></footer>');
+  s.querySelector("[data-x]").onclick=closeSheet;
+  api("/app/api/desks").then(function(d){var L=s.querySelector("#dk-list");var ds=d.desks||[];
+    if(!ds.length){L.innerHTML='<p class="hint">No desks yet. <a href="#" id="dk-setup">Set up your industry</a> to get them.</p>';L.querySelector("#dk-setup").onclick=function(e){e.preventDefault();packSheet("")};return}
+    L.innerHTML='<div class="list">'+ds.map(function(x){return '<button class="choice" data-dk="'+esc(x.channel)+'" data-kind="'+esc(x.kind)+'"><b>'+esc(x.title)+'</b><span>'+x.open+' open'+(x.late?' · <span style="color:#9E2418">'+x.late+' past a deadline</span>':'')+(x.missing?' · '+x.missing+' missing documents':'')+'</span></button>'}).join("")+'</div>';
+    L.querySelectorAll("[data-dk]").forEach(function(b){b.onclick=function(){b.getAttribute("data-kind")==="claims"?claimsDesk():deskSheet(b.getAttribute("data-dk"))}})})}
+function deskSheet(ch){var s=sheet('<header><h2 id="dq-t">Desk</h2><p id="dq-sub">Loading…</p></header><section id="dq-body"></section><footer><button class="btn" id="dq-back">← Desks</button><button class="btn" id="dq-set">Settings</button><button class="btn" id="dq-new">+ New by hand</button><span class="spacer"></span><button class="btn" data-x>Close</button></footer>');
+  s.classList.add("wide");s.querySelector("[data-x]").onclick=closeSheet;s.querySelector("#dq-back").onclick=desksSheet;
+  api("/app/api/desk/"+encodeURIComponent(ch)).then(function(d){if(d.error){alert(d.error);return}var w=d.desk.workflow;
+    s.querySelector("#dq-t").textContent=w.title;
+    s.querySelector("#dq-sub").innerHTML=esc(w.about)+(d.address?' Forward to <b class="mono">'+esc(d.address)+'</b> or post files in the channel.':'');
+    var rows=d.records||[];
+    s.querySelector("#dq-body").innerHTML=rows.length?'<table class="cl-tab"><thead><tr><th>#</th><th>'+esc(w.noun)+'</th><th>Status</th><th>Missing</th><th>Next deadline</th></tr></thead><tbody>'+rows.map(function(r){
+      return '<tr data-rec="'+esc(r.id)+'"'+(r.closed?' style="opacity:.55"':'')+'><td>'+r.number+'</td><td><b>'+esc(r.title)+'</b></td><td><span class="cl-st">'+esc(lab(r.status))+'</span></td><td>'+(r.missing||"—")+'</td><td>'+(r.next?'<span class="'+(r.next.state==="late"?"dl-late":"")+'">'+dlText(r.next)+'</span>':'—')+'</td></tr>'}).join("")+'</tbody></table>':'<p class="hint">Nothing yet. Forward the first email to the address above.</p>';
+    s.querySelectorAll("[data-rec]").forEach(function(tr){tr.onclick=function(){recordSheet(tr.getAttribute("data-rec"),ch)}});
+    s.querySelector("#dq-set").onclick=function(){deskSettings(ch,d.desk)}});
+  s.querySelector("#dq-new").onclick=function(){api("/app/api/desk/"+encodeURIComponent(ch)+"/new",{}).then(function(r){if(r.error){alert(r.error);return}recordSheet(r.record.id,ch)})}}
+function deskSettings(ch,d){var s=sheet('<header><h2>'+esc(d.workflow.title)+' settings</h2><p>How emails from this desk are signed, who is copied, and whether follow-ups go out on their own.</p></header><section>'+
+  '<label class="f">Company name</label><input id="ds-co" value="'+esc(d.company||"")+'">'+
+  '<label class="f">Signed by</label><input id="ds-sn" value="'+esc(d.sender||"")+'" placeholder="Jamie Lee, Harbor Insurance">'+
+  '<label class="f">Also copy (comma-separated)</label><input id="ds-cc" value="'+esc((d.cc||[]).join(", "))+'">'+
+  '<label class="f" style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="ds-fo" style="width:auto"'+(d.follow?" checked":"")+'> Send scheduled reminders and follow-ups on their own (the first request is always yours to send)</label></section>'+
+  '<footer><span class="spacer"></span><button class="btn" data-x>Cancel</button><button class="btn solid" id="ds-save">Save</button></footer>');
+  s.querySelector("[data-x]").onclick=function(){deskSheet(ch)};
+  s.querySelector("#ds-save").onclick=function(){api("/app/api/desk/"+encodeURIComponent(ch)+"/settings",{company:s.querySelector("#ds-co").value,sender:s.querySelector("#ds-sn").value,cc:s.querySelector("#ds-cc").value.split(","),follow:s.querySelector("#ds-fo").checked}).then(function(r){if(r.error){alert(r.error);return}deskSheet(ch)})}}
+function recordSheet(id,ch){var s=sheet('<header><h2 id="rc-t">…</h2><p id="rc-sub"></p></header><div id="rc-body"><p class="hint" style="padding:0 1.6rem">Loading…</p></div><footer><button class="btn" id="rc-back">← Queue</button><span class="spacer"></span><button class="btn" id="rc-save">Save</button></footer>');
+  s.classList.add("wide");s.querySelector("#rc-back").onclick=function(){deskSheet(ch)};
+  var draw=function(d){if(d.error){alert(d.error);return}var r=d.record,w=d.workflow,f=r.facts||{};ch=r.channel;
+    s.querySelector("#rc-t").textContent=w.noun.charAt(0).toUpperCase()+w.noun.slice(1)+" "+r.number+" · "+d.title;
+    var miss=(d.missing_docs||[]).concat(d.missing_fields||[]);
+    s.querySelector("#rc-sub").innerHTML='<select id="rc-status" style="width:auto;display:inline-block">'+w.statuses.map(function(x){return '<option value="'+esc(x)+'"'+(x===r.status?" selected":"")+'>'+esc(lab(x))+'</option>'}).join("")+'</select>'+(miss.length?' · still needed: '+miss.map(esc).join("; "):' · the file is complete');
+    var docName=function(id){var x=(d.docs||[]).filter(function(z){return z.id===id})[0];return x?x.name:id==="note"?"the email":"a document"};
+    var fields=w.fields.map(function(x){var v=f[x.name]||{};return '<label>'+esc(x.label)+(x.required?' *':'')+'</label><input data-f="'+esc(x.name)+'" value="'+esc(v.value||"")+'" placeholder="'+esc(x.type==="date"?"YYYY-MM-DD":"")+'">'+(v.quote?'<span class="src">“'+esc(v.quote)+'” — '+esc(docName(v.doc))+'</span>':v.by==="person"?'<span class="src">typed by a person</span>':'')}).join("");
+    var have={};(d.docs||[]).forEach(function(x){have[x.kind]=true});
+    var check=(w.docs||[]).map(function(k){return '<div class="cl-dl '+(have[k.key]?"dl-met":k.required?"dl-late":"")+'"><b>'+(have[k.key]?"✓ ":"")+esc(k.label)+(k.required&&!have[k.key]?" · needed":"")+'</b></div>'}).join("");
+    var files=(d.docs||[]).map(function(x){return '<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.name)+'</a>'}).join(" · ")||'<span class="muted">none yet</span>';
+    var dls=(d.deadlines||[]).map(function(x){return '<div class="cl-dl '+(x.state==="late"?"dl-late":x.state==="met"?"dl-met":"")+'"><b>'+esc(x.label)+' '+esc(x.date)+' · '+esc(x.state)+'</b>'+esc(x.rule)+(x.cite?' <span class="muted">('+esc(x.cite)+')</span>':'')+'<br><span class="small muted">'+esc(x.how)+'</span></div>'}).join("")||'<p class="hint">Fill in the dates to see the deadlines.</p>';
+    var drafts=(d.drafts||[]).map(function(x){return '<div style="margin-bottom:1rem"><span class="kick">'+esc(x.label)+(x.sent?' · sent '+x.sent+'×':'')+'</span><p class="small muted">To '+esc(x.to||"[no address yet]")+' · '+esc(x.subject)+'</p><textarea class="cl-letter" style="min-height:10rem" data-edit="'+esc(x.key)+'">'+esc(x.body)+'</textarea><button class="btn sm solid" data-send="'+esc(x.key)+'"'+(d.can_send&&x.to?'':' disabled')+'>Approve and send</button></div>'}).join("");
+    var hist=(r.events||[]).slice().reverse().map(function(e){return '<div><span class="mono">'+esc(e.at.slice(0,10))+'</span> '+esc(e.text)+'</div>'}).join("");
+    s.querySelector("#rc-body").innerHTML='<div class="cl-grid"><div><div class="cl-f">'+fields+'</div><p class="small" style="margin-top:.6rem">Files: '+files+'</p></div><div><span class="kick">Documents</span>'+(check||'<p class="hint">None expected.</p>')+'<span class="kick">Deadlines</span>'+dls+(d.due?'<div class="cl-dl dl-late"><b>Follow-up due now: '+esc(lab(d.due.key))+'</b></div>':'')+'<span class="kick">History</span><div class="cl-h">'+(hist||"—")+'</div></div></div><section style="padding:0 1.6rem 1rem">'+drafts+'</section>';
+    var gather=function(){var facts={},edits={};s.querySelectorAll("[data-f]").forEach(function(i){facts[i.getAttribute("data-f")]=i.value});s.querySelectorAll("[data-edit]").forEach(function(i){edits[i.getAttribute("data-edit")]=i.value});return {facts:facts,edits:edits,status:s.querySelector("#rc-status").value}};
+    s.querySelector("#rc-save").onclick=function(){api("/app/api/record/"+encodeURIComponent(id),gather()).then(draw)};
+    s.querySelectorAll("[data-send]").forEach(function(b){b.onclick=function(){if(!confirm("Send this email now?"))return;b.disabled=true;b.textContent="Sending…";
+      api("/app/api/record/"+encodeURIComponent(id),gather()).then(function(x){if(x.error){draw(x);return}return api("/app/api/record/"+encodeURIComponent(id)+"/send/"+encodeURIComponent(b.getAttribute("data-send")),{}).then(function(y){if(y.error){alert(y.error);b.disabled=false;b.textContent="Approve and send";return}draw(y)})})}})};
+  api("/app/api/record/"+encodeURIComponent(id)).then(draw)}
+function claimsNav(){api("/app/api/desks").then(function(d){var ds=(d&&d.desks)||[];window._desks={};ds.forEach(function(x){window._desks[x.channel]=x});window._clChan=(ds.filter(function(x){return x.kind==="claims"})[0]||{}).channel||"";var n=$("nav-claims");if(!n)return;n.hidden=!ds.length;n.lastChild.textContent="Desks";n.onclick=desksSheet}).catch(function(){})}
 
 /* Email in: this channel's address, and who may send to it. */
 function mailBlock(id){var el=$("p-mail");if(!el)return;
   api("/app/api/thread/"+encodeURIComponent(id)+"/inbound").then(function(d){if(cur!==id||!d||!d.enabled)return;el.hidden=false;
     var snd=(d.senders||[]),held=(d.held||[]);
-    el.innerHTML=(id===window._clChan?'<button class="btn sm solid" id="p-desk" style="align-self:flex-start;margin-bottom:.6rem">Open the Claims desk</button>':'')+'<span class="kick">Email in</span>'+(d.address?'<div class="ln"><span class="mono small" style="overflow-wrap:anywhere">'+esc(d.address)+'</span><button class="edit" id="p-mailcopy">Copy</button></div><span class="sub">Forward a thread here and it arrives with its attachments.</span>':'<button class="edit" id="p-mailmake">+ Give this channel an email address</button>')+
+    var dk=(window._desks||{})[id];
+    el.innerHTML=(dk?'<button class="btn sm solid" id="p-desk" style="align-self:flex-start;margin-bottom:.6rem">Open the '+esc(dk.title)+' desk</button>':'')+'<span class="kick">Email in</span>'+(d.address?'<div class="ln"><span class="mono small" style="overflow-wrap:anywhere">'+esc(d.address)+'</span><button class="edit" id="p-mailcopy">Copy</button></div><span class="sub">Forward a thread here and it arrives with its attachments.</span>':'<button class="edit" id="p-mailmake">+ Give this channel an email address</button>')+
       '<span class="sub">Taken from: '+(snd.length?snd.map(esc).join(", "):"nobody yet. Add your company domain.")+'</span><button class="edit" id="p-mailsend">Who may send…</button>'+
       (held.length?'<span class="sub">Held: '+held.slice(0,3).map(function(x){return esc(x.from)+" ("+esc(x.why)+")"}).join("; ")+'</span>':'');
-    var dk=el.querySelector("#p-desk");if(dk)dk.onclick=claimsDesk;
+    var pd=el.querySelector("#p-desk");if(pd)pd.onclick=function(){dk.kind==="claims"?claimsDesk():deskSheet(id)};
     var c=el.querySelector("#p-mailcopy");if(c)c.onclick=function(){try{navigator.clipboard.writeText(d.address);c.textContent="Copied"}catch(e){}};
     var m=el.querySelector("#p-mailmake");if(m)m.onclick=function(){api("/app/api/thread/"+encodeURIComponent(id)+"/inbound",{}).then(function(r){if(r.error){alert(r.error);return}mailBlock(id)})};
     el.querySelector("#p-mailsend").onclick=function(){var v=prompt("Domains or addresses that may email your channels, separated by commas (your own company domain is always allowed):",snd.join(", "));
@@ -1756,6 +1804,7 @@ function arriving(){var q="",jn="";try{var sp0=new URLSearchParams(location.sear
   var pk="";try{pk=(new URLSearchParams(location.search).get("pack")||"").replace(/[^a-z-]/g,"").slice(0,40)}catch(e){}
   var vw="";try{vw=new URLSearchParams(location.search).get("view")||""}catch(e){}
   if(vw==="claims"){history.replaceState(null,"",location.pathname+"#today");go("today").then(function(){claimsDesk()});return true}
+  if(vw==="desks"){history.replaceState(null,"",location.pathname+"#today");go("today").then(function(){desksSheet()});return true}
   if(pk){history.replaceState(null,"",location.pathname+"#today");go("today").then(function(){packSheet(pk)});return true}
   if(jn){history.replaceState(null,"",location.pathname+"#today");
     api("/app/api/join",{code:jn}).then(function(r){if(r.error){go("today").then(function(){note("")});alert(r.error);return}threads().then(function(){go("chan",r.thread)})});return true}

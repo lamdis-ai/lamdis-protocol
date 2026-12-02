@@ -1,0 +1,46 @@
+{
+  "id": "insurance-renewals", "title": "Renewals", "noun": "renewal",
+  "about": "An insurance agency renewing a client's policy: checking in before the expiration date, collecting exposure updates, and remarketing when the premium jumps.",
+  "fields": [
+    {"name": "insured", "label": "Insured", "desc": "the client's name", "required": true},
+    {"name": "contact_name", "label": "Contact", "desc": "the person we deal with"},
+    {"name": "contact_email", "label": "Contact email", "desc": "the client contact's email", "type": "email", "required": true},
+    {"name": "policy_number", "label": "Policy", "desc": "the policy number", "ref": true, "required": true},
+    {"name": "line", "label": "Line", "desc": "the coverage line (BOP, general liability, auto, workers' comp…)"},
+    {"name": "carrier", "label": "Carrier", "desc": "the insurer"},
+    {"name": "expiration", "label": "Expiration", "desc": "the date the policy expires (the X-date)", "type": "date", "required": true},
+    {"name": "current_premium", "label": "Current premium", "desc": "this term's premium", "type": "money"},
+    {"name": "renewal_premium", "label": "Renewal premium", "desc": "the premium the carrier offers for the next term", "type": "money"}
+  ],
+  "docs": [
+    {"key": "dec_page", "label": "Current declarations page", "required": true},
+    {"key": "renewal_offer", "label": "The carrier's renewal offer"},
+    {"key": "updates", "label": "Updated payroll, revenue, vehicle or location schedules"}
+  ],
+  "deadlines": [
+    {"key": "d90", "label": "90-day check-in", "from": "expiration", "days": -90, "rule": "Start renewals 90 days out so there is time to remarket.", "met_by": ["renewed", "lost"]},
+    {"key": "d60", "label": "60-day reminder", "from": "expiration", "days": -60, "rule": "Exposure updates in hand by 60 days.", "met_by": ["renewed", "lost"]},
+    {"key": "d30", "label": "30-day reminder", "from": "expiration", "days": -30, "rule": "A decision by 30 days, before the policy lapses.", "met_by": ["renewed", "lost"]},
+    {"key": "expires", "label": "Policy expires", "from": "expiration", "rule": "Coverage ends unless renewed or replaced.", "met_by": ["renewed", "lost"]}
+  ],
+  "statuses": ["upcoming", "contacted", "remarketing", "renewed", "lost"],
+  "closed": ["renewed", "lost"],
+  "drafts": [
+    {"key": "checkin", "label": "Renewal check-in", "to": "contact_email", "status": "contacted",
+     "subject": "Your {{line}} renewal, policy {{policy_number}}",
+     "body": "Hi {{contact_name}},\n\nYour {{line}} policy with {{carrier}} renews on {{expiration}}. So we can review it with you and shop it if it makes sense, could you tell us what has changed this year: revenue, payroll, employees, vehicles, locations, or anything new the business does?\n\nStill needed:\n{{missing}}\n\nThanks,\n{{sender}}"},
+    {"key": "last_call", "label": "Last reminder before expiration", "to": "contact_email",
+     "subject": "{{insured}}: policy {{policy_number}} expires {{expiration}}",
+     "body": "Hi {{contact_name}},\n\nA reminder that your {{line}} policy expires on {{expiration}}. We need your go-ahead to renew (or to bind a replacement) before then so coverage does not lapse.\n\n{{sender}}"}
+  ],
+  "followups": [
+    {"key": "auto90", "draft": "checkin", "at": "d90", "before": 0, "max": 1},
+    {"key": "auto60", "draft": "checkin", "at": "d60", "before": 0, "while": "contacted", "max": 1},
+    {"key": "auto30", "draft": "last_call", "at": "d30", "before": 0, "max": 1}
+  ],
+  "replies": [
+    {"kind": "client_update", "desc": "the client sent changes or documents", "status": "contacted"},
+    {"kind": "client_renew", "desc": "the client says go ahead and renew", "status": "renewed"},
+    {"kind": "client_leaving", "desc": "the client is moving the policy elsewhere", "status": "lost"}
+  ]
+}

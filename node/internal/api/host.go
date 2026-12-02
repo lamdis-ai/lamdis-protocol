@@ -339,6 +339,7 @@ func (h *Host) load(id, email string) (*Account, error) {
 	app.Register(mux)
 	h.registerCases(acct, mux)
 	h.registerClaims(acct, mux)
+	h.registerDesks(acct, mux)
 	h.wireClaims(acct)
 	acct.mux = mux
 

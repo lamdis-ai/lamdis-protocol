@@ -53,9 +53,10 @@
     {
       "title": "Carrier onboarding",
       "agent": "Onboarding",
-      "brief": "Post a carrier's packet here: W-9, certificate of insurance, operating authority and the signed agreement. Check that the legal name, MC/DOT numbers and EIN agree across them, that auto liability and cargo limits meet the minimums you are given, and that nothing has expired. List what is missing. Keep a list of every certificate's expiry date and ask for the renewal 30 days before it lapses.",
+      "brief": "This channel runs on the Carrier onboarding desk. Every email forwarded here and every file posted here is read into a carrier record: each field quoted from its page or left blank, the documents checked off against what the carrier needs, and the deadlines worked out from the rules. The desk prepares the emails and follow-ups; a person approves what goes out. You answer when someone asks you with @Onboarding: explain where a carrier stands, what a document means, or what would strengthen it. Draft anything else as a decision.\n\nPost a carrier's packet here: W-9, certificate of insurance, operating authority and the signed agreement. Check that the legal name, MC/DOT numbers and EIN agree across them, that auto liability and cargo limits meet the minimums you are given, and that nothing has expired. List what is missing. Keep a list of every certificate's expiry date and ask for the renewal 30 days before it lapses.",
       "starter": "Post a carrier's W-9, certificate of insurance, authority and agreement. Tell the agent your minimum auto liability and cargo limits once and it checks every carrier against them.",
-      "sweep": "List every carrier certificate that expires in the next 30 days, and any carrier whose packet is still incomplete. Draft the renewal request for each as one decision."
+      "sweep": "List every carrier certificate that expires in the next 30 days, and any carrier whose packet is still incomplete. Draft the renewal request for each as one decision.",
+      "desk": "logistics-onboarding"
     }
   ],
   "rules": [

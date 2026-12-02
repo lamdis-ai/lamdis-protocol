@@ -1,0 +1,42 @@
+{
+  "id": "benefits-appeals", "title": "Member appeals", "noun": "appeal",
+  "about": "A benefits broker or HR team helping a member appeal a denied health claim under a job-based plan.",
+  "fields": [
+    {"name": "member_name", "label": "Member", "desc": "the member (patient) name", "required": true},
+    {"name": "member_email", "label": "Member email", "desc": "the member's email", "type": "email", "required": true},
+    {"name": "employer_group", "label": "Employer group", "desc": "the employer the plan belongs to"},
+    {"name": "insurer", "label": "Insurer or administrator", "desc": "the company that issued the denial"},
+    {"name": "plan_type", "label": "Plan type", "desc": "fully insured or self-funded, if stated"},
+    {"name": "claim_number", "label": "Claim", "desc": "the claim or reference number on the denial", "ref": true},
+    {"name": "service", "label": "Service denied", "desc": "the drug, procedure, test or visit denied", "required": true},
+    {"name": "date_of_service", "label": "Date of service", "desc": "the date of service", "type": "date"},
+    {"name": "denial_date", "label": "Denial received", "desc": "the date of the denial notice (the member received it)", "type": "date", "required": true},
+    {"name": "denial_reason", "label": "Reason given", "desc": "the reason the denial gives, as written", "required": true},
+    {"name": "filed_date", "label": "Appeal filed", "desc": "the date the appeal was filed", "type": "date"}
+  ],
+  "docs": [
+    {"key": "denial", "label": "Denial letter or explanation of benefits", "required": true},
+    {"key": "records", "label": "Medical records for the service", "required": true},
+    {"key": "lmn", "label": "Letter of medical necessity from the doctor"},
+    {"key": "plan", "label": "Plan document or summary plan description"}
+  ],
+  "deadlines": [
+    {"key": "appeal_by", "label": "Appeal must be filed by", "from": "denial_date", "days": 180, "rule": "A group health plan must give at least 180 days after the denial to appeal; a plan may allow longer.", "cite": "29 CFR 2560.503-1(h)(3)(i)", "met_by": ["filed", "won", "lost"]},
+    {"key": "decision_by", "label": "Plan must decide by", "from": "filed_date", "days": 60, "rule": "For a post-service claim, the plan must decide the appeal within 60 days (30 for pre-service; 72 hours if urgent).", "cite": "29 CFR 2560.503-1(i)(2)", "met_by": ["won", "lost"]}
+  ],
+  "statuses": ["collecting", "ready", "filed", "won", "lost"],
+  "closed": ["won", "lost"],
+  "drafts": [
+    {"key": "request_records", "label": "Ask the member for records", "to": "member_email", "status": "collecting",
+     "subject": "Your appeal for {{service}}: what we need",
+     "body": "Hi {{member_name}},\n\nWe are helping you appeal the denial of {{service}}. The deadline to file is {{deadline:appeal_by}}. To build the strongest appeal we still need:\n\n{{missing}}\n\nYour doctor's office can send records straight to this address. Please do not include anything unrelated to this claim.\n\n{{sender}}"}
+  ],
+  "followups": [
+    {"key": "request_records_again", "draft": "request_records", "every": 4, "while": "missing", "max": 3}
+  ],
+  "replies": [
+    {"kind": "member_sent", "desc": "the member or doctor sent records", "status": "collecting"},
+    {"kind": "approved", "desc": "the plan approved the claim on appeal", "status": "won"},
+    {"kind": "denied_again", "desc": "the plan upheld the denial", "status": "lost"}
+  ]
+}

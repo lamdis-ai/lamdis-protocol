@@ -1,0 +1,38 @@
+{
+  "id": "finance-stips", "title": "Stipulations", "noun": "deal",
+  "about": "A commercial lender or broker collecting the funding stipulations on an approved deal.",
+  "fields": [
+    {"name": "business_name", "label": "Business", "desc": "the borrower business", "required": true},
+    {"name": "contact_name", "label": "Contact", "desc": "the owner or contact"},
+    {"name": "contact_email", "label": "Contact email", "desc": "the contact's email", "type": "email", "required": true},
+    {"name": "deal_id", "label": "Deal", "desc": "the deal or application number", "ref": true},
+    {"name": "amount", "label": "Amount approved", "desc": "the approved amount", "type": "money"},
+    {"name": "approved_date", "label": "Approved on", "desc": "the date of the approval", "type": "date"},
+    {"name": "stips", "label": "Stipulations", "desc": "the funding conditions as written in the approval"}
+  ],
+  "docs": [
+    {"key": "bank_statements", "label": "Last three months of business bank statements", "required": true},
+    {"key": "voided_check", "label": "Voided business check", "required": true},
+    {"key": "id", "label": "Owner photo ID", "required": true},
+    {"key": "contract", "label": "Signed funding agreement", "required": true},
+    {"key": "tax_returns", "label": "Business tax return"},
+    {"key": "landlord", "label": "Lease or landlord contact"}
+  ],
+  "deadlines": [
+    {"key": "expires", "label": "Approval expires", "from": "approved_date", "days": 30, "rule": "Most approvals lapse 30 days after issue; change this to your funder's terms.", "met_by": ["funded", "declined"]}
+  ],
+  "statuses": ["collecting", "ready_to_fund", "funded", "declined"],
+  "closed": ["funded", "declined"],
+  "drafts": [
+    {"key": "request_stips", "label": "Ask for the stipulations", "to": "contact_email", "status": "collecting",
+     "subject": "{{business_name}}: what we need to fund",
+     "body": "Hi {{contact_name}},\n\nGood news on {{business_name}}. To fund, we still need:\n\n{{missing}}\n\nThe approval holds until {{deadline:expires}}. Reply with the files attached.\n\n{{sender}}"}
+  ],
+  "followups": [
+    {"key": "request_stips_again", "draft": "request_stips", "every": 2, "while": "missing", "max": 4}
+  ],
+  "replies": [
+    {"kind": "merchant_sent", "desc": "the business sent documents", "status": "collecting"},
+    {"kind": "merchant_declined", "desc": "the business is not going ahead", "status": "declined"}
+  ]
+}
