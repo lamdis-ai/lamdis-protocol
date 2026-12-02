@@ -81,14 +81,21 @@ func (h *Host) indexInbound(token, account string) error {
 
 // wireInbound gives one account's app its share of email in.
 func (h *Host) wireInbound(id, dir string, app *App) {
+	app.OwnerEmail = ownerEmail(dir)
 	if h.Inbound == nil {
 		return
 	}
 	app.InboundDomain = h.Inbound.Domain
 	app.InboundRegister = func(tok string) error { return h.indexInbound(tok, id) }
-	app.OwnerEmail = func() string {
-		if raw, err := os.ReadFile(filepath.Join(dir, "email_confirmed")); err == nil {
-			return strings.TrimSpace(string(raw))
+}
+
+// ownerEmail is the address the account confirmed, or "".
+func ownerEmail(dir string) func() string {
+	return func() string {
+		for _, f := range []string{"email_confirmed", "email"} {
+			if raw, err := os.ReadFile(filepath.Join(dir, f)); err == nil && strings.Contains(string(raw), "@") {
+				return strings.TrimSpace(string(raw))
+			}
 		}
 		return ""
 	}

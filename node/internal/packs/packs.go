@@ -200,7 +200,7 @@ func (p Pack) BriefFor(c Channel) string {
 	b.WriteString(strings.TrimSpace(c.Brief))
 	if len(c.Rules) > 0 {
 		b.WriteString("\n\nRules for this work (quote them; do not paraphrase a deadline):")
-			for _, id := range c.Rules {
+		for _, id := range c.Rules {
 			r, _ := p.Rule(id)
 			b.WriteString("\n- " + r.Title + ": " + r.Text + " (" + r.Cite)
 			if r.URL != "" {

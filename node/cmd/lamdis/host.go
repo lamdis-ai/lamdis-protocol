@@ -57,6 +57,7 @@ func cmdHost(ctx context.Context, args []string) error {
 		},
 		MaxAccounts: *maxAccounts,
 		Inbound:     api.InboundFromEnv(),
+		StripeKey:   strings.TrimSpace(os.Getenv("LAMDIS_STRIPE_KEY")),
 		PublicBase:  strings.TrimSuffix(envOr("LAMDIS_SIGNIN_REDIRECT", ""), "/app"),
 		Mail:        api.MailerFromEnv(),
 		Guests:      *guests,

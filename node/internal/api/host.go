@@ -46,6 +46,10 @@ type Host struct {
 	Mail Mailer
 	// Outbox sends the claims desk's email; nil means Mail, when it can.
 	Outbox RawSender
+	// StripeKey turns on paid plans (LAMDIS_STRIPE_KEY); empty runs free.
+	StripeKey string
+	// StripeBase replaces https://api.stripe.com (tests).
+	StripeBase string
 	// NewCaseModel replaces the case model (tests).
 	NewCaseModel func(maxTokens int) agent.Model
 	// Model is the default model id for new accounts.
@@ -341,6 +345,7 @@ func (h *Host) load(id, email string) (*Account, error) {
 	h.registerClaims(acct, mux)
 	h.registerDesks(acct, mux)
 	h.registerFill(acct, mux)
+	h.registerBilling(acct, mux)
 	h.wireClaims(acct)
 	acct.mux = mux
 

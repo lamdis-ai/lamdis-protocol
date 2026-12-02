@@ -572,6 +572,8 @@ func (s *Store) list() []*Record {
 			out = append(out, r)
 		}
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Opened > out[j].Opened || (out[i].Opened == out[j].Opened && out[i].Number > out[j].Number) })
+	sort.Slice(out, func(i, j int) bool {
+		return out[i].Opened > out[j].Opened || (out[i].Opened == out[j].Opened && out[i].Number > out[j].Number)
+	})
 	return out
 }

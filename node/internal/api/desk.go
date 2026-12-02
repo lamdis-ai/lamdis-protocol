@@ -74,6 +74,10 @@ func (h *Host) deskIntake(ctx context.Context, acct *Account, d desk.Settings, t
 	}
 	var rec *desk.Record
 	if sorted.Record == "" {
+		if ok, why := h.roomForCase(acct); !ok {
+			h.claimNote(ctx, acct, d.Channel, why)
+			return nil
+		}
 		rec, err = st.New(d, now)
 	} else {
 		rec, err = st.Get(sorted.Record)
@@ -388,6 +392,10 @@ func (h *Host) registerDesks(acct *Account, mux *http.ServeMux) {
 		writeJSON(w, map[string]any{"desk": d})
 	})
 	mux.HandleFunc("POST /app/api/desk/{channel}/new", func(w http.ResponseWriter, r *http.Request) {
+		if ok, why := h.roomForCase(acct); !ok {
+			fail(w, http.StatusPaymentRequired, why)
+			return
+		}
 		d, ok := st.Desk(r.PathValue("channel"))
 		if !ok {
 			fail(w, http.StatusNotFound, "No desk in that channel.")

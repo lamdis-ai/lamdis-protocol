@@ -19,11 +19,11 @@ func (fillModel) Complete(ctx context.Context, msgs []agent.Message, tools []age
 	args, _ := json.Marshal(map[string]any{"values": []any{
 		map[string]any{"id": "f1", "value": "Rosa's Taqueria LLC", "from": "business_name"},
 		map[string]any{"id": "f2", "value": "01/15/2027", "from": "effective_date"},
-		map[string]any{"id": "f3", "value": "Restaurant", "from": "operations"},   // an option grounded in the record
-		map[string]any{"id": "f4", "value": "99-1111111", "from": "fein"},         // not on the record: dropped
-		map[string]any{"id": "f5", "value": "$2,000,000", "from": "revenue"},      // contradicts the record: dropped
-		map[string]any{"id": "f6", "value": "Bakery", "from": "operations"},       // not an option the record supports
-		map[string]any{"id": "nope", "value": "x", "from": "business_name"},       // no such box
+		map[string]any{"id": "f3", "value": "Restaurant", "from": "operations"}, // an option grounded in the record
+		map[string]any{"id": "f4", "value": "99-1111111", "from": "fein"},       // not on the record: dropped
+		map[string]any{"id": "f5", "value": "$2,000,000", "from": "revenue"},    // contradicts the record: dropped
+		map[string]any{"id": "f6", "value": "Bakery", "from": "operations"},     // not an option the record supports
+		map[string]any{"id": "nope", "value": "x", "from": "business_name"},     // no such box
 	}})
 	tc := agent.ToolCall{ID: "1", Type: "function"}
 	tc.Function.Name, tc.Function.Arguments = "submit_fill", string(args)

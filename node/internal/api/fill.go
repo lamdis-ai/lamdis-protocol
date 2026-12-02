@@ -318,7 +318,9 @@ func structuredWith(ctx context.Context, newModel func(int) agent.Model, spent f
 }
 
 func (h *Host) registerFill(acct *Account, mux *http.ServeMux) {
-	fail := func(w http.ResponseWriter, code int, msg string) { writeStatusJSON(w, code, map[string]any{"error": msg}) }
+	fail := func(w http.ResponseWriter, code int, msg string) {
+		writeStatusJSON(w, code, map[string]any{"error": msg})
+	}
 	mux.HandleFunc("POST /app/api/extension/key", func(w http.ResponseWriter, r *http.Request) {
 		var in struct {
 			Label string `json:"label"`

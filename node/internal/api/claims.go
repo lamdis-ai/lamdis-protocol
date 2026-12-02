@@ -232,6 +232,10 @@ func (h *Host) fromOurSide(acct *Account, from string) bool {
 }
 
 func (h *Host) newClaim(ctx context.Context, acct *Account, cfg claims.Config, text string, files []FileRef) error {
+	if ok, why := h.roomForCase(acct); !ok {
+		h.claimNote(ctx, acct, cfg.Channel, why)
+		return nil
+	}
 	st := claims.For(acct.Dir)
 	docs := toDocs(files)
 	texts := h.readDocs(ctx, acct, docs)
@@ -395,6 +399,7 @@ func (h *Host) FollowUps(ctx context.Context) {
 		for _, a := range accts {
 			h.followUpAccount(ctx, a)
 			h.deskFollowUps(ctx, a)
+			h.refreshBilling(ctx, a)
 		}
 		select {
 		case <-ctx.Done():
@@ -543,6 +548,10 @@ func (h *Host) registerClaims(acct *Account, mux *http.ServeMux) {
 		}
 	})
 	mux.HandleFunc("POST /app/api/claims/new", func(w http.ResponseWriter, r *http.Request) {
+		if ok, why := h.roomForCase(acct); !ok {
+			fail(w, http.StatusPaymentRequired, why)
+			return
+		}
 		cfg, ok := st.Config()
 		if !ok {
 			fail(w, http.StatusNotFound, "There is no claims desk here.")
