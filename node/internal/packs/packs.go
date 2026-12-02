@@ -45,6 +45,9 @@ type Channel struct {
 	Rules []string `json:"rules,omitempty"`
 	// Starter is the first note in the channel: how to hand it a case.
 	Starter string `json:"starter"`
+	// Engine names a built-in desk that runs this channel's cases as
+	// records (only "freight-claims" so far).
+	Engine string `json:"engine,omitempty"`
 	// Sweep, when set, is the question for a daily review at 08:00.
 	Sweep string `json:"sweep,omitempty"`
 }

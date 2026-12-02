@@ -46,7 +46,7 @@ func TestEveryPackInstalls(t *testing.T) {
 				if !has || !strings.Contains(b.Text, "Prepare, never send") || b.Autonomy != "ask" {
 					t.Fatalf("%s brief missing or not ask-first: %+v", c.Title, b)
 				}
-				if c.Agent != "" && (len(b.Chime) != 1 || cfg.PersonaByID(b.Chime[0]) == nil || !b.MainQuiet) {
+				if c.Agent != "" && c.Engine == "" && (len(b.Chime) != 1 || cfg.PersonaByID(b.Chime[0]) == nil || !b.MainQuiet) {
 					t.Fatalf("%s is not worked by its agent", c.Title)
 				}
 				for _, rid := range c.Rules {

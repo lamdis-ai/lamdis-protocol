@@ -26,9 +26,16 @@
     {
       "title": "Freight claims",
       "agent": "Claims",
-      "rules": ["claim-contents", "ack-30", "answer-120", "carmack-9mo", "carmack-suit"],
-      "brief": "Each new claim starts when someone posts the shipment's documents here. Read them, build the claim, and keep it moving.\n1. List the shipment facts with where each came from: BOL number, PRO number, ship and delivery dates, origin, consignee, pieces and weight, what was damaged or short, and the exceptions written on the delivery receipt.\n2. Work out the claim amount from the commercial invoice (and freight charges if the terms include them). Show the arithmetic.\n3. Check the filing deadline in the carrier's terms or bill of lading; if it is not in the documents, ask for it, and note that the rules do not allow less than nine months.\n4. Draft the claim letter and the claim form contents. Put them to a person as a decision before anything is sent.\n5. Once filed, record the filing date, then track the 30-day acknowledgment and the 120-day answer. On the day either is missed, say so and draft the follow-up.",
-      "starter": "To start a claim, post the bill of lading, the signed delivery receipt (with the exceptions), photos of the damage, and the commercial invoice. Say the carrier's name and the date the freight was delivered. The agent replies with the claim facts, the amount, the deadlines and a draft to approve.",
+      "engine": "freight-claims",
+      "rules": [
+        "claim-contents",
+        "ack-30",
+        "answer-120",
+        "carmack-9mo",
+        "carmack-suit"
+      ],
+      "brief": "This channel runs on the claims desk. Every email forwarded here and every file posted here is read into a claim record: the shipment facts (each quoted from its page), the amount, and the deadlines. A person approves each claim once in the Claims desk; it is then emailed to the carrier from this channel's address, the carrier's replies come back here and are filed on the claim, and the follow-ups the rules allow go out on their own when the carrier is late.\nYou answer when someone asks you with @Claims: explain where a claim stands and why, what a carrier's letter means, what evidence would strengthen a claim, or how to answer a carrier's request for information. Draft any reply as a decision; the desk sends claim letters and statutory follow-ups itself.",
+      "starter": "Forward a damage or shortage email here, or post the bill of lading, the signed delivery receipt (with the exceptions), photos and the commercial invoice. Lamdis opens a claim, reads the facts with their sources, works out the filing deadline, and tells you what is missing. Approve it in the Claims desk and it goes to the carrier; their answers come back here.",
       "sweep": "Go through every open claim in this channel. For each one, give the next deadline (filing, acknowledgment due, answer due), whether anything is late today, and the one action that moves it forward. Lead with anything late or due within five days."
     },
     {
@@ -52,10 +59,40 @@
     }
   ],
   "rules": [
-    { "id": "claim-contents", "title": "What makes a claim", "text": "A claim must be in writing, give facts sufficient to identify the shipment, assert liability for the loss or damage, and demand payment of a specified or determinable amount.", "cite": "49 CFR 370.3(b)", "url": "https://www.ecfr.gov/current/title-49/section-370.3" },
-    { "id": "ack-30", "title": "Acknowledgment within 30 days", "text": "The carrier must acknowledge receipt of a claim in writing within 30 days after receiving it, unless it pays or declines the claim in writing within that time.", "cite": "49 CFR 370.5(a)", "url": "https://www.ecfr.gov/current/title-49/section-370.5" },
-    { "id": "answer-120", "title": "Answer within 120 days", "text": "The carrier must pay, decline, or make a firm compromise settlement offer within 120 days after receiving the claim; if it cannot, it must tell the claimant in writing why, and do so again every 60 days until it disposes of the claim.", "cite": "49 CFR 370.9", "url": "https://www.ecfr.gov/current/title-49/section-370.9" },
-    { "id": "carmack-9mo", "title": "Filing period at least nine months", "text": "A motor carrier may not give less than nine months for filing a claim against it.", "cite": "49 U.S.C. 14706(e)(1)", "url": "https://www.law.cornell.edu/uscode/text/49/14706" },
-    { "id": "carmack-suit", "title": "Suit period at least two years", "text": "A carrier may not give less than two years to bring a civil action, counted from the date it gives written notice that it has disallowed any part of the claim.", "cite": "49 U.S.C. 14706(e)(1)", "url": "https://www.law.cornell.edu/uscode/text/49/14706" }
+    {
+      "id": "claim-contents",
+      "title": "What makes a claim",
+      "text": "A claim must be in writing, give facts sufficient to identify the shipment, assert liability for the loss or damage, and demand payment of a specified or determinable amount.",
+      "cite": "49 CFR 370.3(b)",
+      "url": "https://www.ecfr.gov/current/title-49/section-370.3"
+    },
+    {
+      "id": "ack-30",
+      "title": "Acknowledgment within 30 days",
+      "text": "The carrier must acknowledge receipt of a claim in writing within 30 days after receiving it, unless it pays or declines the claim in writing within that time.",
+      "cite": "49 CFR 370.5(a)",
+      "url": "https://www.ecfr.gov/current/title-49/section-370.5"
+    },
+    {
+      "id": "answer-120",
+      "title": "Answer within 120 days",
+      "text": "The carrier must pay, decline, or make a firm compromise settlement offer within 120 days after receiving the claim; if it cannot, it must tell the claimant in writing why, and do so again every 60 days until it disposes of the claim.",
+      "cite": "49 CFR 370.9",
+      "url": "https://www.ecfr.gov/current/title-49/section-370.9"
+    },
+    {
+      "id": "carmack-9mo",
+      "title": "Filing period at least nine months",
+      "text": "A motor carrier may not give less than nine months for filing a claim against it.",
+      "cite": "49 U.S.C. 14706(e)(1)",
+      "url": "https://www.law.cornell.edu/uscode/text/49/14706"
+    },
+    {
+      "id": "carmack-suit",
+      "title": "Suit period at least two years",
+      "text": "A carrier may not give less than two years to bring a civil action, counted from the date it gives written notice that it has disallowed any part of the claim.",
+      "cite": "49 U.S.C. 14706(e)(1)",
+      "url": "https://www.law.cornell.edu/uscode/text/49/14706"
+    }
   ]
 }

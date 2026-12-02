@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/lamdis-ai/lamdis-protocol/node/internal/agent"
+	"github.com/lamdis-ai/lamdis-protocol/node/internal/claims"
 	protolog "github.com/lamdis-ai/lamdis-protocol/node/internal/log"
 	"github.com/lamdis-ai/lamdis-protocol/node/internal/packs"
 )
@@ -202,6 +203,15 @@ func (a *App) installPack(ctx context.Context, p packs.Pack, zone string) (*pack
 			b.Agents = []string{per}
 			b.Chime = []string{per}
 			b.MainQuiet = true
+		}
+		if c.Engine == "freight-claims" {
+			// The desk reads what arrives and posts its own lines; the agent
+			// answers when someone asks it with @, so nothing is said twice.
+			b.Chime = nil
+			b.MainQuiet = true
+			if err := claims.For(a.DataDir).SaveConfig(claims.Config{Channel: cid, Follow: true}); err != nil {
+				return nil, err
+			}
 		}
 		if c.Sweep != "" {
 			rh := agent.Rhythm{Name: "Morning", At: "08:00", Zone: zone, Prompt: c.Sweep}

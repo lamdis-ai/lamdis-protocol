@@ -44,6 +44,10 @@ type Host struct {
 	Cognito *Cognito
 	// Mail sends confirmation codes and invitations; nil means no email.
 	Mail Mailer
+	// Outbox sends the claims desk's email; nil means Mail, when it can.
+	Outbox RawSender
+	// NewCaseModel replaces the case model (tests).
+	NewCaseModel func(maxTokens int) agent.Model
 	// Model is the default model id for new accounts.
 	Model string
 	// PublicBase is the address people reach this host at, used to build
@@ -200,6 +204,7 @@ func (h *Host) Start(ctx context.Context) error {
 	go h.Tidy(ctx)
 	go h.Remind(ctx)
 	go h.PollInbound(ctx)
+	go h.FollowUps(ctx)
 	return nil
 }
 
@@ -333,6 +338,8 @@ func (h *Host) load(id, email string) (*Account, error) {
 	mux := http.NewServeMux()
 	app.Register(mux)
 	h.registerCases(acct, mux)
+	h.registerClaims(acct, mux)
+	h.wireClaims(acct)
 	acct.mux = mux
 
 	h.mu.Lock()

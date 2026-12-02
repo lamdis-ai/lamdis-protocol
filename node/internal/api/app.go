@@ -63,7 +63,10 @@ type App struct {
 	InboundDomain   string
 	InboundRegister func(token string) error
 	OwnerEmail      func() string
-	Now     func() time.Time
+	// OnMessage hears every message a person posts or an email delivers
+	// (from is the sender's address for email, "" for a person here).
+	OnMessage func(thread, text, from string, files []FileRef)
+	Now       func() time.Time
 	// Runner is the built-in agent; Scheduler makes it autonomous. AgentSelf
 	// is the agent's own principal, which acts for Self under a delegation.
 	Runner    *agent.Runner
@@ -548,6 +551,9 @@ func (a *App) handlePost(w http.ResponseWriter, r *http.Request) {
 	responders := 0
 	if lane == protolog.LaneContent {
 		responders = a.replyAsTheySeeFit(in.Thread, e.ID)
+		if a.OnMessage != nil {
+			a.OnMessage(in.Thread, strings.TrimSpace(in.Text), "", files)
+		}
 	}
 	writeJSON(w, map[string]any{"id": e.ID, "lane": string(lane), "responders": responders, "entry": e.ID})
 }

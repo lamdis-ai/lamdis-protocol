@@ -278,5 +278,8 @@ func (a *App) Deliver(ctx context.Context, token string, m *inbound.Message) (st
 		return "", err
 	}
 	a.replyAsTheySeeFit(ad.Thread, e.ID)
+	if a.OnMessage != nil {
+		a.OnMessage(ad.Thread, strings.TrimSpace(t.String()), m.From, refs)
+	}
 	return fmt.Sprintf("posted with %d files", len(refs)), nil
 }

@@ -51,6 +51,9 @@ func (h *Host) caseKey() string {
 func (h *Host) engine(acct *Account) *cases.Engine {
 	return &cases.Engine{
 		NewModel: func(maxTokens int) agent.Model {
+			if h.NewCaseModel != nil {
+				return h.NewCaseModel(maxTokens)
+			}
 			m := agent.NewOpenRouter(h.caseKey(), h.caseModelName())
 			if m == nil {
 				return nil
