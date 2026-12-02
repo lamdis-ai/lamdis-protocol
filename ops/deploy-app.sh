@@ -39,14 +39,29 @@ done
 # were deleted. `docker compose up` recreates the container, stopping the old one
 # before the new one starts, so there is still exactly one writer on each account file.
 BOX="${BOX:-ec2-user@54.85.29.91}"
-say "Starting ${TAG} on the shared box…"
-ssh -i "$HOME/.ssh/shared-box.pem" "$BOX" "set -e; cd /opt/box
+INSTANCE="${INSTANCE:-i-0c8e4e2ab42e72406}"
+REMOTE="set -e; cd /opt/box
   aws ecr get-login-password --region $REGION | sudo docker login -u AWS --password-stdin ${REPO%/*} >/dev/null
   sudo sed -i '/^LAMDIS_TAG=/d' .env 2>/dev/null || true
   echo LAMDIS_TAG=${TAG} | sudo tee -a .env >/dev/null
   sudo bash /opt/box/fetch-env.sh >/dev/null  # env (incl. secrets) from Secrets Manager shared-box/env
   sudo docker compose --profile lamdis pull -q lamdis-app
   sudo docker compose --profile lamdis up -d lamdis-app"
+say "Starting ${TAG} on the shared box…"
+# SSH is open only to home addresses; anywhere else, the same commands go
+# through Systems Manager.
+if ssh -o ConnectTimeout=8 -o BatchMode=yes -i "$HOME/.ssh/shared-box.pem" "$BOX" true 2>/dev/null; then
+  ssh -i "$HOME/.ssh/shared-box.pem" "$BOX" "$REMOTE"
+else
+  say "  (ssh unreachable from here; using SSM)"
+  CMD_ID=$(aws ssm send-command --profile "$PROFILE" --region "$REGION" --instance-ids "$INSTANCE" --document-name AWS-RunShellScript \
+    --parameters "$(python3 -c 'import json,sys;print(json.dumps({"commands":[sys.argv[1]],"executionTimeout":["900"]}))' "$REMOTE")" --query Command.CommandId --output text)
+  while :; do
+    ST=$(aws ssm get-command-invocation --profile "$PROFILE" --region "$REGION" --command-id "$CMD_ID" --instance-id "$INSTANCE" --query Status --output text 2>/dev/null || echo Pending)
+    case "$ST" in Success) break;; Failed|Cancelled|TimedOut) aws ssm get-command-invocation --profile "$PROFILE" --region "$REGION" --command-id "$CMD_ID" --instance-id "$INSTANCE" --query StandardErrorContent --output text; exit 1;; esac
+    sleep 5
+  done
+fi
 i=0
 until [ "$(curl -s -o /dev/null -w '%{http_code}' https://app.lamdis.ai/healthz)" = "200" ]; do
   i=$((i+1)); [ $i -gt 30 ] && { say "not healthy after 5 minutes: ssh -i ~/.ssh/shared-box.pem $BOX 'cd /opt/box && sudo docker compose --profile lamdis logs --tail 50 lamdis-app'"; exit 1; }

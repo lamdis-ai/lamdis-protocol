@@ -10,7 +10,7 @@
 #   3. A receipt rule in the active rule set: in.lamdis.ai -> s3://…/incoming/,
 #      with spam and virus scanning (the host refuses anything not PASS)
 #   4. The shared-box role may list, read and delete in that bucket
-# Then add to the box env and redeploy:
+# The box gets the env from /opt/box/fetch-env.sh (the lamdis-app entry). Redeploy after:
 #   LAMDIS_INBOUND_DOMAIN=in.lamdis.ai
 #   LAMDIS_INBOUND_BUCKET=lamdis-inbound-mail
 set -eu
@@ -49,3 +49,7 @@ aws iam put-role-policy --role-name "$ROLE" --policy-name lamdis-inbound-mail --
 echo "Email in is set up for @$DOMAIN (rule set $SET). Add to the box env:"
 echo "  LAMDIS_INBOUND_DOMAIN=$DOMAIN"
 echo "  LAMDIS_INBOUND_BUCKET=$BUCKET"
+
+# 5. The desk sends claims from its channel addresses (<token>@in.lamdis.ai).
+aws iam put-role-policy --role-name "$ROLE" --policy-name lamdis-app-task-ses-send-lamdis-ai --policy-document \
+  '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["ses:SendEmail","ses:SendRawEmail"],"Resource":"arn:aws:ses:us-east-1:730082756200:identity/lamdis.ai","Condition":{"StringLike":{"ses:FromAddress":["*@lamdis.ai","*@in.lamdis.ai"]}}}]}'

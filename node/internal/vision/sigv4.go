@@ -107,6 +107,16 @@ func (s *CredentialSource) Get(ctx context.Context) (*Credentials, error) {
 			SessionToken:    os.Getenv("AWS_SESSION_TOKEN"),
 		}, nil
 	}
+	// Last, the instance role, which is what a container on an EC2 host
+	// has when the host lets it reach the metadata service.
+	if os.Getenv("AWS_EC2_METADATA_DISABLED") != "true" {
+		if c, err := s.fromIMDS(ctx); err == nil {
+			s.mu.Lock()
+			s.cached = c
+			s.mu.Unlock()
+			return c, nil
+		}
+	}
 	return nil, fmt.Errorf("vision: no AWS credentials available to this process")
 }
 
@@ -144,6 +154,68 @@ func (s *CredentialSource) fromContainer(ctx context.Context, url string) (*Cred
 	}
 	if c.AccessKeyID == "" {
 		return nil, fmt.Errorf("vision: credential endpoint returned nothing usable")
+	}
+	return c, nil
+}
+
+// IMDSBase is the instance metadata service; tests point it elsewhere.
+var IMDSBase = "http://169.254.169.254"
+
+// fromIMDS reads the instance role's credentials with IMDSv2.
+func (s *CredentialSource) fromIMDS(ctx context.Context) (*Credentials, error) {
+	cl := &http.Client{Timeout: 2 * time.Second}
+	if s.HTTP != nil {
+		cl = s.HTTP
+	}
+	req, _ := http.NewRequestWithContext(ctx, http.MethodPut, IMDSBase+"/latest/api/token", nil)
+	req.Header.Set("X-aws-ec2-metadata-token-ttl-seconds", "21600")
+	resp, err := cl.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	tok, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("imds token: %d", resp.StatusCode)
+	}
+	get := func(path string) ([]byte, error) {
+		r, _ := http.NewRequestWithContext(ctx, http.MethodGet, IMDSBase+path, nil)
+		r.Header.Set("X-aws-ec2-metadata-token", string(tok))
+		res, err := cl.Do(r)
+		if err != nil {
+			return nil, err
+		}
+		defer res.Body.Close()
+		b, _ := io.ReadAll(io.LimitReader(res.Body, 1<<16))
+		if res.StatusCode != http.StatusOK {
+			return nil, fmt.Errorf("imds %s: %d", path, res.StatusCode)
+		}
+		return b, nil
+	}
+	role, err := get("/latest/meta-data/iam/security-credentials/")
+	if err != nil {
+		return nil, err
+	}
+	name := strings.TrimSpace(strings.SplitN(string(role), "\n", 2)[0])
+	if name == "" {
+		return nil, fmt.Errorf("imds: no role")
+	}
+	raw, err := get("/latest/meta-data/iam/security-credentials/" + name)
+	if err != nil {
+		return nil, err
+	}
+	var body struct {
+		AccessKeyID     string `json:"AccessKeyId"`
+		SecretAccessKey string `json:"SecretAccessKey"`
+		Token           string `json:"Token"`
+		Expiration      string `json:"Expiration"`
+	}
+	if err := json.Unmarshal(raw, &body); err != nil || body.AccessKeyID == "" {
+		return nil, fmt.Errorf("imds: no usable credentials")
+	}
+	c := &Credentials{AccessKeyID: body.AccessKeyID, SecretAccessKey: body.SecretAccessKey, SessionToken: body.Token}
+	if t, err := time.Parse(time.RFC3339, body.Expiration); err == nil {
+		c.Expires = t
 	}
 	return c, nil
 }
