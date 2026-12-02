@@ -38,7 +38,9 @@ import (
 // Host serves many people's nodes from one process.
 type Host struct {
 	// Root holds one directory per account.
-	Root    string
+	Root string
+	// Inbound turns on email in; nil leaves it off.
+	Inbound *InboundConfig
 	Cognito *Cognito
 	// Mail sends confirmation codes and invitations; nil means no email.
 	Mail Mailer
@@ -197,6 +199,7 @@ func (h *Host) Start(ctx context.Context) error {
 	h.logf("host: %d accounts running", n)
 	go h.Tidy(ctx)
 	go h.Remind(ctx)
+	go h.PollInbound(ctx)
 	return nil
 }
 
@@ -322,6 +325,7 @@ func (h *Host) load(id, email string) (*Account, error) {
 		}
 		return AskWith(ctx, m, q, entries)
 	}
+	h.wireInbound(id, dir, app)
 	acct.App = app
 	acct.Sched = sched
 	acct.sync = &Server{Prefix: "/n/" + id, Sync: &syncp.Server{Store: st}, Principal: self}

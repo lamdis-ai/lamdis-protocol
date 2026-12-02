@@ -1,0 +1,61 @@
+{
+  "id": "logistics",
+  "name": "Logistics",
+  "project": "Freight paperwork",
+  "summary": "Cargo claims, paperwork matching, accessorial disputes and carrier onboarding.",
+  "intro": "This project runs your freight paperwork. Each channel is one job with its own agent. Drop a bill of lading, a delivery receipt, photos or an invoice into a channel (or forward the email thread) and its agent starts the case. Nothing is filed or sent until someone here approves it.",
+  "agents": [
+    {
+      "name": "Claims",
+      "about": "You file and follow cargo loss and damage claims for a freight broker or shipper. You know the federal claim rules for interstate motor carriers cold. You build a claim that a carrier cannot bounce: the shipment identified (BOL and PRO numbers, dates, origin, destination), the loss described, a specified amount with the invoice behind it, and the exceptions noted on the delivery receipt. You track the carrier's acknowledgment and answer dates and say plainly when the carrier is late."
+    },
+    {
+      "name": "Paperwork",
+      "about": "You match freight paperwork. For every load you line up the rate confirmation, bill of lading, proof of delivery and carrier invoice, and check that the load number, pieces, weight, consignee, dates and amounts agree. You list exactly what is missing or does not match, and you hold a load as not ready to bill until the file is complete."
+    },
+    {
+      "name": "Disputes",
+      "about": "You check accessorial charges: detention, layover, lumper, TONU, redelivery and fuel. You compare each charge with the rate confirmation and the shipper's or carrier's terms, check the time stamps that the charge depends on (check-in, check-out, appointment time, free time), and draft a short, factual dispute or approval for each line."
+    },
+    {
+      "name": "Onboarding",
+      "about": "You onboard and keep carriers compliant. You collect the W-9, certificate of insurance, operating authority (MC/DOT numbers) and signed carrier agreement; check that names, numbers and coverage limits match and that nothing has lapsed; and ask again well before a certificate expires."
+    }
+  ],
+  "channels": [
+    {
+      "title": "Freight claims",
+      "agent": "Claims",
+      "rules": ["claim-contents", "ack-30", "answer-120", "carmack-9mo", "carmack-suit"],
+      "brief": "Each new claim starts when someone posts the shipment's documents here. Read them, build the claim, and keep it moving.\n1. List the shipment facts with where each came from: BOL number, PRO number, ship and delivery dates, origin, consignee, pieces and weight, what was damaged or short, and the exceptions written on the delivery receipt.\n2. Work out the claim amount from the commercial invoice (and freight charges if the terms include them). Show the arithmetic.\n3. Check the filing deadline in the carrier's terms or bill of lading; if it is not in the documents, ask for it, and note that the rules do not allow less than nine months.\n4. Draft the claim letter and the claim form contents. Put them to a person as a decision before anything is sent.\n5. Once filed, record the filing date, then track the 30-day acknowledgment and the 120-day answer. On the day either is missed, say so and draft the follow-up.",
+      "starter": "To start a claim, post the bill of lading, the signed delivery receipt (with the exceptions), photos of the damage, and the commercial invoice. Say the carrier's name and the date the freight was delivered. The agent replies with the claim facts, the amount, the deadlines and a draft to approve.",
+      "sweep": "Go through every open claim in this channel. For each one, give the next deadline (filing, acknowledgment due, answer due), whether anything is late today, and the one action that moves it forward. Lead with anything late or due within five days."
+    },
+    {
+      "title": "Paperwork match",
+      "agent": "Paperwork",
+      "brief": "Post the paperwork for a load (or several) here. For each load, line up the rate confirmation, bill of lading, proof of delivery and invoice. Check load number, pieces, weight, consignee, dates and amounts against each other. Reply with one line per load: ready to bill, or exactly what is missing or does not match and which document says what. Draft the request for anything missing, addressed to whoever has it, as a decision.",
+      "starter": "Post the rate confirmation, BOL, POD and invoice for a load, or a batch of them. The agent replies with which loads are ready to bill and what is missing on the rest."
+    },
+    {
+      "title": "Accessorial disputes",
+      "agent": "Disputes",
+      "brief": "Post an invoice with accessorial charges and the rate confirmation for the load. For each accessorial line, check it against the rate confirmation and any detention or free-time terms, and against the time stamps in the documents (check-in, check-out, appointment). Say which charges are supported, which are not and why, quoting the document. Draft the dispute or the approval as a decision.",
+      "starter": "Post the invoice and the rate confirmation (and the check-in/out times if you have them). The agent checks each detention, lumper, layover or TONU charge and drafts the dispute."
+    },
+    {
+      "title": "Carrier onboarding",
+      "agent": "Onboarding",
+      "brief": "Post a carrier's packet here: W-9, certificate of insurance, operating authority and the signed agreement. Check that the legal name, MC/DOT numbers and EIN agree across them, that auto liability and cargo limits meet the minimums you are given, and that nothing has expired. List what is missing. Keep a list of every certificate's expiry date and ask for the renewal 30 days before it lapses.",
+      "starter": "Post a carrier's W-9, certificate of insurance, authority and agreement. Tell the agent your minimum auto liability and cargo limits once and it checks every carrier against them.",
+      "sweep": "List every carrier certificate that expires in the next 30 days, and any carrier whose packet is still incomplete. Draft the renewal request for each as one decision."
+    }
+  ],
+  "rules": [
+    { "id": "claim-contents", "title": "What makes a claim", "text": "A claim must be in writing, give facts sufficient to identify the shipment, assert liability for the loss or damage, and demand payment of a specified or determinable amount.", "cite": "49 CFR 370.3(b)", "url": "https://www.ecfr.gov/current/title-49/section-370.3" },
+    { "id": "ack-30", "title": "Acknowledgment within 30 days", "text": "The carrier must acknowledge receipt of a claim in writing within 30 days after receiving it, unless it pays or declines the claim in writing within that time.", "cite": "49 CFR 370.5(a)", "url": "https://www.ecfr.gov/current/title-49/section-370.5" },
+    { "id": "answer-120", "title": "Answer within 120 days", "text": "The carrier must pay, decline, or make a firm compromise settlement offer within 120 days after receiving the claim; if it cannot, it must tell the claimant in writing why, and do so again every 60 days until it disposes of the claim.", "cite": "49 CFR 370.9", "url": "https://www.ecfr.gov/current/title-49/section-370.9" },
+    { "id": "carmack-9mo", "title": "Filing period at least nine months", "text": "A motor carrier may not give less than nine months for filing a claim against it.", "cite": "49 U.S.C. 14706(e)(1)", "url": "https://www.law.cornell.edu/uscode/text/49/14706" },
+    { "id": "carmack-suit", "title": "Suit period at least two years", "text": "A carrier may not give less than two years to bring a civil action, counted from the date it gives written notice that it has disallowed any part of the claim.", "cite": "49 U.S.C. 14706(e)(1)", "url": "https://www.law.cornell.edu/uscode/text/49/14706" }
+  ]
+}

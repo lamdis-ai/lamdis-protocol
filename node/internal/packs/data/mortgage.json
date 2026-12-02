@@ -1,0 +1,60 @@
+{
+  "id": "mortgage",
+  "name": "Mortgage",
+  "project": "Loan processing",
+  "summary": "Condition chasing, document checks, disclosure timing and verifications.",
+  "intro": "This project runs loan processing. Each channel is one job with its own agent. Post the conditions, the borrower's documents or the application date (or forward the email) and the agent starts. Nothing goes to a borrower, an underwriter or a lender until someone here approves it.",
+  "agents": [
+    {
+      "name": "Conditions",
+      "about": "You clear underwriting conditions. You read the conditions list, turn each one into a plain-language request for the borrower, check each document that comes back against the exact condition (dates, names, pages, signatures, how recent it is), and keep a list of which conditions are cleared, which are waiting and which came back wrong."
+    },
+    {
+      "name": "Docs",
+      "about": "You read borrower documents for a loan file: bank statements, pay stubs, W-2s, tax returns, IDs. You flag large or unusual deposits that will need a source, gaps in employment, income that does not agree across documents, names or addresses that do not match the application, missing pages and statements too old to use. Every flag points to the document and page."
+    },
+    {
+      "name": "Timing",
+      "about": "You keep the disclosure clock on every file. From the application date, the closing date and any changed circumstances you work out when the Loan Estimate, any revised Loan Estimate and the Closing Disclosure are due, using the regulation's definition of business day, and you say plainly when a file is at risk."
+    },
+    {
+      "name": "Verifications",
+      "about": "You run verifications of employment and deposit. You draft each request with what the file already shows, follow up on a schedule until the answer comes back, and compare the answer with the file, flagging any difference."
+    }
+  ],
+  "channels": [
+    {
+      "title": "Conditions",
+      "agent": "Conditions",
+      "brief": "Post the underwriting conditions for a loan here, then post what the borrower sends back. Keep one table per loan: condition, what is needed, status, and what was received. For each document received, check it against the exact wording of the condition and say cleared or why not. Draft each request to the borrower in plain language as a decision.",
+      "starter": "Post the conditions list for a loan (and the loan number). The agent writes the borrower requests, then checks each document as it arrives.",
+      "sweep": "For every loan with open conditions, list what is still outstanding, how long it has been waiting, and draft one combined reminder per borrower."
+    },
+    {
+      "title": "Document checks",
+      "agent": "Docs",
+      "brief": "Post a borrower's documents here with the loan number. Read every page. Report: income by source with where it came from, deposits that will need a source letter, gaps in employment, mismatches with the application, missing pages, and documents too old to use. One flag per line, each pointing to the document and page.",
+      "starter": "Post bank statements, pay stubs, W-2s or returns with the loan number. The agent reads every page and lists what an underwriter will ask about."
+    },
+    {
+      "title": "Disclosure timing",
+      "agent": "Timing",
+      "rules": ["le-3", "cd-3", "revised-le", "reg-b-30"],
+      "brief": "For each loan, post the application date and, when known, the expected closing date and any changed circumstance with its date. Work out each disclosure deadline, showing the business days you counted and the holidays you skipped. Keep the list current and say on the day a deadline is today or at risk.",
+      "starter": "Post a loan number with its application date (and closing date if set). The agent works out when the Loan Estimate and Closing Disclosure are due and warns you before either is late.",
+      "sweep": "List every loan with a Loan Estimate, revised Loan Estimate or Closing Disclosure due in the next three business days, and any that are late."
+    },
+    {
+      "title": "Verifications",
+      "agent": "Verifications",
+      "brief": "Post each verification needed (employment or deposit) with what the file shows and who to ask. Draft the request as a decision, record when it was sent, follow up every three business days, and when the answer arrives compare it with the file and flag differences.",
+      "starter": "Post the employer or bank to verify, with what the application says. The agent drafts the request, follows up and checks the answer."
+    }
+  ],
+  "rules": [
+    { "id": "le-3", "title": "Loan Estimate within three business days", "text": "The creditor must deliver or mail the Loan Estimate no later than the third business day after receiving the consumer's application.", "cite": "12 CFR 1026.19(e)(1)(iii)", "url": "https://www.ecfr.gov/current/title-12/section-1026.19" },
+    { "id": "cd-3", "title": "Closing Disclosure three business days before closing", "text": "The consumer must receive the Closing Disclosure no later than three business days before consummation (if mailed, it is presumed received three business days after it is sent).", "cite": "12 CFR 1026.19(f)(1)(ii)-(iii)", "url": "https://www.ecfr.gov/current/title-12/section-1026.19" },
+    { "id": "revised-le", "title": "Revised Loan Estimate after a changed circumstance", "text": "A revised Loan Estimate must be delivered or mailed no later than three business days after the creditor receives information sufficient to establish the reason for the revision.", "cite": "12 CFR 1026.19(e)(4)(i)", "url": "https://www.ecfr.gov/current/title-12/section-1026.19" },
+    { "id": "reg-b-30", "title": "Notice of action within 30 days", "text": "A creditor must notify an applicant of action taken within 30 days after receiving a completed application.", "cite": "12 CFR 1002.9(a)(1)(i)", "url": "https://www.ecfr.gov/current/title-12/section-1002.9" }
+  ]
+}

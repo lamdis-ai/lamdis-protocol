@@ -436,6 +436,7 @@ details.runcard summary:before,details.runcard[open] summary:before{content:none
 label.f{display:block;font-size:.8rem;font-weight:500;color:var(--ink2);margin:1rem 0 .35rem}
 .hint{font-size:.8rem;color:var(--ink3);line-height:1.5;margin-top:.3rem}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.card.pk{display:grid;gap:.35rem;margin-bottom:.7rem;padding:.9rem 1rem}.card.pk .btn{justify-self:start;margin-top:.3rem}
 .choice{text-align:left;border:1px solid var(--line2);border-radius:14px;padding:.85rem .95rem;transition:all .14s}
 .choice:hover{background:var(--panel2)}
 .choice[aria-pressed=true]{border-color:var(--gold);background:var(--gold-glow)}
@@ -871,6 +872,17 @@ function open(id){if(id!==cur){here=[];target=""}cur=id;$("share").disabled=fals
     drawPanel(id)})}
 
 /* the right-hand panel: what the agent does here, in one glance */
+/* Email in: this channel's address, and who may send to it. */
+function mailBlock(id){var el=$("p-mail");if(!el)return;
+  api("/app/api/thread/"+encodeURIComponent(id)+"/inbound").then(function(d){if(cur!==id||!d||!d.enabled)return;el.hidden=false;
+    var snd=(d.senders||[]),held=(d.held||[]);
+    el.innerHTML='<span class="kick">Email in</span>'+(d.address?'<div class="ln"><span class="mono small" style="overflow-wrap:anywhere">'+esc(d.address)+'</span><button class="edit" id="p-mailcopy">Copy</button></div><span class="sub">Forward a thread here and it arrives with its attachments.</span>':'<button class="edit" id="p-mailmake">+ Give this channel an email address</button>')+
+      '<span class="sub">Taken from: '+(snd.length?snd.map(esc).join(", "):"nobody yet. Add your company domain.")+'</span><button class="edit" id="p-mailsend">Who may send…</button>'+
+      (held.length?'<span class="sub">Held: '+held.slice(0,3).map(function(x){return esc(x.from)+" ("+esc(x.why)+")"}).join("; ")+'</span>':'');
+    var c=el.querySelector("#p-mailcopy");if(c)c.onclick=function(){try{navigator.clipboard.writeText(d.address);c.textContent="Copied"}catch(e){}};
+    var m=el.querySelector("#p-mailmake");if(m)m.onclick=function(){api("/app/api/thread/"+encodeURIComponent(id)+"/inbound",{}).then(function(r){if(r.error){alert(r.error);return}mailBlock(id)})};
+    el.querySelector("#p-mailsend").onclick=function(){var v=prompt("Domains or addresses that may email your channels, separated by commas (your own company domain is always allowed):",snd.join(", "));
+      if(v===null)return;api("/app/api/inbound/senders",{senders:v.split(",")}).then(function(){mailBlock(id)})}})}
 function drawPanel(id){var p=$("panel");if(window.innerWidth<=1250){return}
   Promise.all([api("/app/api/thread/"+encodeURIComponent(id)+"/brief"),api("/app/api/thread/"+encodeURIComponent(id)+"/access")]).then(function(r){if(cur!==id)return;
     var b=(r[0]&&r[0].brief)||{},acc=r[1]||{};var on=b.on_new_entry&&b.on_new_entry!=="off";window._acc={id:id,grants:acc.grants||[]};
@@ -889,6 +901,7 @@ function drawPanel(id){var p=$("panel");if(window.innerWidth<=1250){return}
     h+='<div class="blk"><span class="kick">On its own it may use</span>'+(tools.length||b.web?(b.web?'<div class="ln"><span>The web</span><span class="tag">'+((b.allow_domains||[]).length?(b.allow_domains.length+" sites"):"listed sites")+'</span></div>':'')+tools.map(function(t){return '<div class="ln"><span>'+esc(t)+'</span></div>'}).join(""):'<span class="sub">Only this record. When you ask it yourself, it may use everything you have connected.</span>')+'</div>';
     var links=(acc.links||[]),grants=(acc.grants||[]);
     h+='<div class="blk"><span class="kick">People here</span><div class="ln"><span>'+esc(me?me.name:"You")+'</span><span class="small muted">owner</span></div>'+(acc.grants||[]).map(function(g){return '<div class="ln"><span>'+esc(g.name)+'</span><span class="small muted">'+(g.scopes.indexOf("contribute")>=0?"reads and writes":"reads")+'</span></div>'}).join("")+'<button class="edit" id="p-people">+ Add people</button></div>';
+    if(!me2.is_project)h+='<div class="blk" id="p-mail" hidden></div>';
     h+='<div class="blk"><span class="kick">Read-only links</span>'+(links.length?links.map(function(l){return '<div class="ln"><span>'+esc(l.label||"A link")+'</span><span class="small muted">'+(l.lanes.indexOf("content")>=0?"everything":"summaries")+'</span></div>'}).join(""):'<span class="sub">None.</span>')+'<button class="edit" id="p-share">Share a link…</button></div>';
     here=(b.agents||[]).slice();drawWho();members(threadOf(id));
     var inTeam=team.filter(function(p){return here.indexOf(p.id)>=0}),notHere=team.filter(function(p){return here.indexOf(p.id)<0});
@@ -902,6 +915,7 @@ function drawPanel(id){var p=$("panel");if(window.innerWidth<=1250){return}
       '<span class="sub">'+(au==="auto"||(au===""&&glob==="auto")?"Full auto: it decides and acts without stopping, including actions in connected services. Daily limits still apply.":"It stops for your call and asks before changing anything.")+(au===""?" (Same as everywhere: "+(glob==="auto"?"full auto":"ask me")+".)":"")+'</span></div>';
     h+='<button class="btn sm ghost" id="p-edit" style="align-self:flex-start">Everything it does here…</button>';
     p.innerHTML=h;
+    mailBlock(id);
     $("p-on").onclick=function(){var nb=Object.assign({},b);nb.on_new_entry=on?"off":"others";if(!nb.rhythms)nb.rhythms=[];
       api("/app/api/thread/"+encodeURIComponent(id)+"/brief",nb).then(function(r){if(r.error){alert(r.error);return}threads().then(function(){agentPill(threadOf(id));drawPanel(id)});loadToday()})};
     $("p-sched").onclick=function(){scheduleSheet(id)};
@@ -1132,8 +1146,26 @@ function newProject(){var s=sheet('<header><h2>New project</h2><p>A project hold
   s.querySelector("[data-go]").onclick=gogo;inp.onkeydown=function(e){if(e.key==="Enter")gogo()}}
 function newChooser(){var s=sheet('<header><h2>New</h2></header><section><div class="choices">'+
   '<button class="choice" data-k="c"><b># Channel</b><span>One subject, with '+esc(agentName())+' and anyone you invite.</span></button>'+
-  '<button class="choice" data-k="p"><b>'+ICON.stack+' Project</b><span>Several channels, one per vendor or partner. They each see only theirs.</span></button></div></section>');
-  s.querySelector('[data-k="c"]').onclick=function(){newThread()};s.querySelector('[data-k="p"]').onclick=newProject}
+  '<button class="choice" data-k="p"><b>'+ICON.stack+' Project</b><span>Several channels, one per vendor or partner. They each see only theirs.</span></button>'+
+  '<button class="choice" data-k="i"><b>'+ICON.stack+' Industry setup</b><span>A ready project for claims, loans, benefits, freight and more: agents, channels and the rules.</span></button></div></section>');
+  s.querySelector('[data-k="c"]').onclick=function(){newThread()};s.querySelector('[data-k="p"]').onclick=newProject;
+  s.querySelector('[data-k="i"]').onclick=function(){packSheet("")}}
+
+/* Industry setups: a project, a channel and an agent per job, and the rule book. */
+function packSheet(want){var s=sheet('<header><h2>Set up for your industry</h2><p>One project for the work, a channel per job, an agent for each channel with instructions written for that job, and the rules it runs on with their sources. Every agent asks before anything leaves. You can change all of it afterwards.</p></header><section id="pk-list"><p class="hint">Loading…</p></section><footer><span class="spacer"></span><button class="btn" data-x>Close</button></footer>');
+  s.querySelector("[data-x]").onclick=closeSheet;
+  api("/app/api/packs").then(function(d){var L=s.querySelector("#pk-list");var ps=(d.packs||[]);
+    if(want){var only=ps.filter(function(p){return p.id===want});if(only.length)ps=only}
+    L.innerHTML='<div class="list">'+ps.map(function(p){return '<div class="card pk"><b>'+esc(p.name)+'</b><span class="sub">'+esc(p.summary)+'</span>'+
+      '<span class="sub">Channels: '+p.channels.map(function(c){return "#"+esc(c)}).join(", ")+'</span>'+
+      '<span class="sub">Agents: '+p.agents.map(function(a){return "@"+esc(a)}).join(", ")+' · '+p.rules+(p.rules===1?" rule":" rules")+' quoted with sources</span>'+
+      (p.installed?'<button class="btn" data-open="'+esc(p.installed)+'">Open '+esc(p.project)+'</button>':'<button class="btn solid" data-pk="'+esc(p.id)+'">Set up '+esc(p.project)+'</button>')+'</div>'}).join("")+'</div>'+
+      (want&&ps.length===1?'<p class="hint"><a href="#" id="pk-all">See every industry</a></p>':'');
+    var all=L.querySelector("#pk-all");if(all)all.onclick=function(e){e.preventDefault();closeSheet();packSheet("")};
+    L.querySelectorAll("[data-open]").forEach(function(b){b.onclick=function(){closeSheet();threads().then(function(){go("chan",b.getAttribute("data-open"))})}});
+    L.querySelectorAll("[data-pk]").forEach(function(b){b.onclick=function(){b.disabled=true;b.textContent="Setting up…";var zone="";try{zone=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}
+      api("/app/api/packs/install",{id:b.getAttribute("data-pk"),zone:zone}).then(function(r){if(r.error){alert(r.error);b.disabled=false;b.textContent="Try again";return}
+        closeSheet();Promise.all([threads(),loadTeam().catch(function(){})]).then(function(){go("chan",r.project)})})}})})}
 
 /* A schedule in one line: when, and what to think about. */
 function scheduleSheet(id){id=id||cur;var zone="";try{zone=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}
@@ -1651,6 +1683,8 @@ function refresh(){if(sheetEl||busy||palEl||document.hidden)return;
    a channel and put the question to the agent straight away, so the first
    thing a new person sees is their own work being done. */
 function arriving(){var q="",jn="";try{var sp0=new URLSearchParams(location.search);q=(sp0.get("q")||"").trim().slice(0,2000);jn=(sp0.get("join")||"").trim()}catch(e){}
+  var pk="";try{pk=(new URLSearchParams(location.search).get("pack")||"").replace(/[^a-z-]/g,"").slice(0,40)}catch(e){}
+  if(pk){history.replaceState(null,"",location.pathname+"#today");go("today").then(function(){packSheet(pk)});return true}
   if(jn){history.replaceState(null,"",location.pathname+"#today");
     api("/app/api/join",{code:jn}).then(function(r){if(r.error){go("today").then(function(){note("")});alert(r.error);return}threads().then(function(){go("chan",r.thread)})});return true}
   if(!q)return false;history.replaceState(null,"",location.pathname+"#today");

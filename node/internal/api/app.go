@@ -56,6 +56,13 @@ type App struct {
 	// DataDir holds peers.json, shares.json and the owner's display name —
 	// the same files the CLI reads, so both surfaces agree on who is who.
 	DataDir string
+	// InboundDomain, when set, gives channels an email address at that
+	// domain; InboundRegister tells the host which account a new address
+	// belongs to, and OwnerEmail is the signed-in address, whose domain may
+	// send by default.
+	InboundDomain   string
+	InboundRegister func(token string) error
+	OwnerEmail      func() string
 	Now     func() time.Time
 	// Runner is the built-in agent; Scheduler makes it autonomous. AgentSelf
 	// is the agent's own principal, which acts for Self under a delegation.
@@ -150,6 +157,8 @@ func (a *App) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /app/api/threads", a.owner(a.handleThreads))
 	mux.HandleFunc("GET /app/api/today", a.owner(a.handleToday))
 	a.registerBrowser(mux)
+	a.registerPacks(mux)
+	a.registerInbound(mux)
 	mux.HandleFunc("POST /app/api/upload", a.owner(a.handleUpload))
 	mux.HandleFunc("GET /app/api/file/{id}", a.owner(a.handleFile))
 	mux.HandleFunc("GET /app/api/thread/{id}", a.owner(a.handleThread))

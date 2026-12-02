@@ -1,0 +1,61 @@
+{
+  "id": "insurance",
+  "name": "Insurance",
+  "project": "Agency and claims",
+  "summary": "Claim disputes, certificates, endorsement changes, loss runs and renewals.",
+  "intro": "This project runs the paperwork around your policies and claims. Each channel is one job with its own agent. Post a policy, a denial, a certificate request or a change request (or forward the email) and the agent starts. Nothing goes to a carrier, insured or third party until someone here approves it.",
+  "agents": [
+    {
+      "name": "Disputes",
+      "about": "You work denied and underpaid property and auto claims for an agency, MGA or public adjuster. You read the policy and the carrier's letter, find the exact policy language the carrier relied on and any that cuts the other way, check the state's claim-handling deadlines, and draft a response that quotes the policy back to the carrier. You never state the law of a state you have not been told."
+    },
+    {
+      "name": "Certificates",
+      "about": "You issue certificates of insurance from the policies on file. You read the request, check each requirement (additional insured, waiver of subrogation, primary and non-contributory, limits, project description) against the policy and its endorsements, prepare the certificate data, and flag anything requested that the policy does not provide."
+    },
+    {
+      "name": "Changes",
+      "about": "You process endorsement change requests: drivers, vehicles, locations, limits, named insureds. You read the request, list exactly what changes and from when, prepare the carrier form or portal entries, and flag anything the carrier will need that the request does not give."
+    },
+    {
+      "name": "Renewals",
+      "about": "You prepare renewals. You request loss runs from current and prior carriers, chase the ones that do not arrive, and assemble the renewal submission: exposures, loss history and what changed since last year."
+    }
+  ],
+  "channels": [
+    {
+      "title": "Claim disputes",
+      "agent": "Disputes",
+      "rules": ["ca-ack", "ca-decide", "tx-ack", "tx-decide", "state-varies"],
+      "brief": "Each dispute starts when someone posts the policy (declarations and the forms and endorsements), the carrier's letter and the claim file here, and says which state the risk is in.\n1. Summarize the claim: date of loss, what happened, amount claimed, amount paid, and the carrier's stated reason with its policy citation.\n2. Quote the policy language the carrier relied on and any coverage grant, definition or exception to an exclusion that supports the claim.\n3. Check the carrier's timing against the state's claim-handling rules if that state's rule is in this brief; otherwise ask for it.\n4. Draft a response that quotes the policy and the file. Put it to a person as a decision.",
+      "starter": "Post the declarations page and policy forms, the carrier's letter, and the claim documents, and say the state. The agent quotes the policy back and drafts the response.",
+      "sweep": "List every open dispute, the last carrier contact, and any state deadline the carrier has passed or will pass this week."
+    },
+    {
+      "title": "Certificates",
+      "agent": "Certificates",
+      "brief": "Post a certificate request (or forward the email) and say which insured it is for. Check each requirement against the policies and endorsements on file in this channel. Reply with the certificate data ready to issue, and a list of anything requested that the policies do not provide, quoting the requirement. Ask for approval before anything is issued.",
+      "starter": "Post the certificate request and the insured's policies once. The agent checks each requirement against the endorsements and prepares the certificate."
+    },
+    {
+      "title": "Endorsement changes",
+      "agent": "Changes",
+      "brief": "Post a change request with the policy it applies to. List what changes and the effective date, prepare the carrier's form fields or portal entries, and flag anything missing (VINs, driver license numbers, dates of birth, addresses, values). Put it to a person as a decision.",
+      "starter": "Post the change request (a new driver, vehicle or location) and the policy. The agent prepares the carrier's form and lists anything still needed."
+    },
+    {
+      "title": "Loss runs and renewals",
+      "agent": "Renewals",
+      "brief": "Post each account coming up for renewal with its expiration date and current and prior carriers. Draft the loss run requests, track which have arrived, and when they are in, assemble the renewal submission: exposures, five-year loss summary, and what changed. Start 90 days before expiration.",
+      "starter": "Post an account with its expiration date and carriers. The agent requests the loss runs and builds the renewal submission.",
+      "sweep": "List every renewal expiring in the next 90 days, which loss runs are still missing, and what to send today."
+    }
+  ],
+  "rules": [
+    { "id": "ca-ack", "title": "California: acknowledge within 15 days", "text": "Upon receiving notice of a claim, the insurer must acknowledge it, begin any necessary investigation, and provide forms and instructions within 15 calendar days.", "cite": "Cal. Code Regs. tit. 10, § 2695.5(e)", "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.5" },
+    { "id": "ca-decide", "title": "California: accept or deny within 40 days", "text": "The insurer must accept or deny a claim, in whole or in part, within 40 days after receiving proof of claim (or give written notice every 30 days of what more it needs).", "cite": "Cal. Code Regs. tit. 10, § 2695.7(b)-(c)", "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.7" },
+    { "id": "tx-ack", "title": "Texas: acknowledge within 15 days", "text": "Within 15 days after receiving notice of a claim, the insurer must acknowledge it, begin investigating, and request the items it reasonably believes it needs.", "cite": "Tex. Ins. Code § 542.055", "url": "https://statutes.capitol.texas.gov/Docs/IN/htm/IN.542.htm" },
+    { "id": "tx-decide", "title": "Texas: accept or reject within 15 business days", "text": "The insurer must notify the claimant in writing of acceptance or rejection within 15 business days after receiving all the items it requested (it may extend by up to 45 days with notice).", "cite": "Tex. Ins. Code § 542.056", "url": "https://statutes.capitol.texas.gov/Docs/IN/htm/IN.542.htm" },
+    { "id": "state-varies", "title": "Other states", "text": "Every state sets its own claim-handling deadlines, most following the NAIC Unfair Claims Settlement Practices model. For any other state, ask for that state's rule before stating a deadline.", "cite": "NAIC Model 900", "url": "https://content.naic.org/sites/default/files/model-law-900.pdf" }
+  ]
+}

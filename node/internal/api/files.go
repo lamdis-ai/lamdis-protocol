@@ -6,6 +6,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"io"
 	"mime"
 	"net/http"
@@ -98,6 +99,22 @@ func (a *App) handleUpload(w http.ResponseWriter, r *http.Request) {
 		writeStatusJSON(w, http.StatusBadRequest, map[string]any{"error": "That file is empty."})
 		return
 	}
+	ref, err := a.saveFile(name, data)
+	if err == errFileType {
+		writeStatusJSON(w, http.StatusUnsupportedMediaType, map[string]any{"error": "Lamdis takes images (PNG, JPEG, GIF, WebP), PDFs and text files."})
+		return
+	}
+	if err != nil {
+		writeStatusJSON(w, http.StatusInternalServerError, map[string]any{"error": "could not keep the file"})
+		return
+	}
+	writeJSON(w, ref)
+}
+
+var errFileType = errors.New("files: type not taken")
+
+// saveFile keeps a file in the account and returns its reference.
+func (a *App) saveFile(name string, data []byte) (FileRef, error) {
 	head := data
 	if len(head) > 512 {
 		head = head[:512]
@@ -105,21 +122,19 @@ func (a *App) handleUpload(w http.ResponseWriter, r *http.Request) {
 	typ := fileType(name, head)
 	ext, ok := allowedTypes[typ]
 	if !ok {
-		writeStatusJSON(w, http.StatusUnsupportedMediaType, map[string]any{"error": "Lamdis takes images (PNG, JPEG, GIF, WebP), PDFs and text files."})
-		return
+		return FileRef{}, errFileType
 	}
 	sum := sha256.Sum256(data)
 	id := hex.EncodeToString(sum[:16])
 	dir := filesDir(a.DataDir)
 	os.MkdirAll(dir, 0o700)
 	if err := os.WriteFile(filepath.Join(dir, id+ext), data, 0o600); err != nil {
-		writeStatusJSON(w, http.StatusInternalServerError, map[string]any{"error": "could not keep the file"})
-		return
+		return FileRef{}, err
 	}
 	ref := FileRef{ID: id, Name: name, Type: typ, Size: int64(len(data)), URL: a.fileURL(id)}
 	meta, _ := json.Marshal(ref)
 	os.WriteFile(filepath.Join(dir, id+".json"), meta, 0o600)
-	writeJSON(w, ref)
+	return ref, nil
 }
 
 func (a *App) fileURL(id string) string {

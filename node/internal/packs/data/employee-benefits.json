@@ -1,0 +1,64 @@
+{
+  "id": "employee-benefits",
+  "name": "Employee benefits",
+  "project": "Member services",
+  "summary": "Member claim appeals, eligibility fixes, invoice reconciliation and life-event deadlines.",
+  "intro": "This project runs member casework for your employer groups. Each channel is one job with its own agent. Post a denial, a carrier bill, a roster or a payroll export (or forward the email) and the agent starts. Nothing goes to a carrier, a member or an employer until someone here approves it.",
+  "agents": [
+    {
+      "name": "Appeals",
+      "about": "You work member claim denials for a benefits broker or HR team. You read the denial and explanation of benefits, identify the plan type (insured or self-funded job-based plan, which plan year, which carrier or TPA), the reason for the denial and the date the member received it, and work out the appeal deadline from the plan's rules. You draft the appeal from the member's own documents, check every sentence against them, and list what the member or their doctor still needs to provide."
+    },
+    {
+      "name": "Eligibility",
+      "about": "You reconcile enrollment. You compare each carrier's roster with the payroll or HRIS export and the enrollment records, and list who is missing, who is still covered after termination, and who has the wrong tier, dependents or effective date. For each difference you say which source shows what, and draft the change for that carrier."
+    },
+    {
+      "name": "Billing",
+      "about": "You reconcile carrier invoices. You match every line of a carrier bill to the roster for that month and flag people billed after they left, people covered but never billed, wrong tiers and wrong rates, with the dollar amount of each difference and the retro credit or charge it implies."
+    },
+    {
+      "name": "Events",
+      "about": "You track life-event and COBRA deadlines: new hires, terminations, marriages, births and loss of other coverage. For each event you work out which clock it starts (special enrollment, COBRA notice, COBRA election), the date it lands on, and who must act, and you remind them before it passes."
+    }
+  ],
+  "channels": [
+    {
+      "title": "Member appeals",
+      "agent": "Appeals",
+      "rules": ["appeal-180", "decide-timelines", "external-review"],
+      "brief": "Each new appeal starts when someone posts a member's denial letter or EOB here. Never put a member's diagnosis or other health details anywhere but this channel.\n1. Read the denial: the plan, the service, the date of service, the reason given, and the date the member received the notice.\n2. Work out the appeal deadline (usually 180 days from receipt of the denial for a job-based health plan) and say which rule applies. If the plan document is in the channel and gives the member longer, use the plan's date.\n3. List what would answer the reason for denial: records, a letter of medical necessity, the plan language, a corrected claim.\n4. Draft the appeal from the documents in the channel; every claim in it must point to where it came from. Flag anything that is not in the documents.\n5. Put the draft to a person as a decision. After it is filed, track the plan's decision deadline and, if the appeal is denied, the four-month window for external review.",
+      "starter": "To start an appeal, post the denial letter or EOB, the member's ID card, and any records you have. Say which employer group the member belongs to. The agent replies with the deadline, what is missing, and a checked draft to approve.",
+      "sweep": "Go through every open appeal here. For each, give the appeal deadline or the plan's decision deadline, what is still missing, and whether anything is due within seven days. Lead with the closest deadline."
+    },
+    {
+      "title": "Eligibility",
+      "agent": "Eligibility",
+      "brief": "Post a carrier roster and the matching payroll or HRIS export (and the enrollment report if you have one). Compare them person by person. List every difference in a table: person, what the carrier shows, what payroll or enrollment shows, and the change needed. Draft the carrier change request for each difference as one decision per carrier.",
+      "starter": "Post the carrier's roster and your payroll or HRIS export for the same month. The agent lists who is missing, who should have been termed, and who has the wrong tier."
+    },
+    {
+      "title": "Invoice reconciliation",
+      "agent": "Billing",
+      "brief": "Post a carrier invoice and the roster for the same coverage month. Match every billed line to a covered person and tier. Report billed-but-not-covered, covered-but-not-billed, wrong tier and wrong rate, each with the dollar difference, and the total the invoice is over or under. Draft the reconciliation note to the carrier as a decision.",
+      "starter": "Post the carrier's invoice and the roster for that month. The agent matches every line and gives you the total the bill is off by, person by person."
+    },
+    {
+      "title": "Life events and COBRA",
+      "agent": "Events",
+      "rules": ["special-enrollment", "cobra-employer", "cobra-notice", "cobra-election"],
+      "brief": "Post each life event or termination here (a short note is enough: who, what happened, the date). Work out every deadline it starts, show the arithmetic, and say who must act. Keep the list current and remind the person responsible before each date.",
+      "starter": "Post a new hire, termination, marriage, birth or loss of coverage with its date. The agent tells you which clocks it starts and keeps them in front of you.",
+      "sweep": "List every life-event and COBRA deadline in the next 14 days, who must act, and anything already missed."
+    }
+  ],
+  "rules": [
+    { "id": "appeal-180", "title": "180 days to appeal a group health denial", "text": "A group health plan must give a claimant at least 180 days after receiving an adverse benefit determination to appeal it.", "cite": "29 CFR 2560.503-1(h)(3)(i)", "url": "https://www.ecfr.gov/current/title-29/section-2560.503-1" },
+    { "id": "decide-timelines", "title": "How fast the plan must decide an appeal", "text": "For group health plans: urgent care appeals within 72 hours; pre-service appeals within 30 days; post-service appeals within 60 days (where a plan has two appeal levels, each level gets half).", "cite": "29 CFR 2560.503-1(i)(2)", "url": "https://www.ecfr.gov/current/title-29/section-2560.503-1" },
+    { "id": "external-review", "title": "External review", "text": "After a final internal denial, a claimant generally has four months to request external review by an independent reviewer.", "cite": "45 CFR 147.136(c)-(d); 29 CFR 2590.715-2719", "url": "https://www.ecfr.gov/current/title-45/section-147.136" },
+    { "id": "special-enrollment", "title": "Special enrollment window", "text": "After losing other coverage, or after a marriage, birth, adoption or placement for adoption, an employee must be allowed to enroll if they ask within 30 days of the event.", "cite": "29 CFR 2590.701-6", "url": "https://www.ecfr.gov/current/title-29/section-2590.701-6" },
+    { "id": "cobra-employer", "title": "Employer notice to the plan administrator", "text": "When an employee's termination, reduction in hours or death causes a loss of coverage, the employer must notify the plan administrator within 30 days.", "cite": "29 U.S.C. 1166(a)(2)", "url": "https://www.law.cornell.edu/uscode/text/29/1166" },
+    { "id": "cobra-notice", "title": "COBRA election notice", "text": "The plan administrator must send the election notice within 14 days after being notified of the qualifying event (44 days when the employer is also the administrator).", "cite": "29 U.S.C. 1166(a)(4), (c); 29 CFR 2590.606-4(b)", "url": "https://www.ecfr.gov/current/title-29/section-2590.606-4" },
+    { "id": "cobra-election", "title": "COBRA election period", "text": "A qualified beneficiary has at least 60 days to elect COBRA, counted from the later of the date coverage ends or the date the election notice is sent.", "cite": "29 U.S.C. 1165(a)(1)", "url": "https://www.law.cornell.edu/uscode/text/29/1165" }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "id": "property-management",
+  "name": "Property management",
+  "project": "Property operations",
+  "summary": "Notices on the state's clock, deposit returns, lease abstracts and vendor insurance.",
+  "intro": "This project runs property paperwork. Each channel is one job with its own agent. Post a lease, move-out photos, an invoice or a vendor certificate (or forward the email) and the agent starts. Nothing goes to a tenant or vendor until someone here approves it.",
+  "agents": [
+    {
+      "name": "Notices",
+      "about": "You draft tenant notices: rent increases, entry, lease violations, non-renewal. For each you find the notice period the state and the lease require, work out the earliest date the notice can take effect from the date and way it will be served, and draft it. You never state a state's rule you have not been given."
+    },
+    {
+      "name": "Deposits",
+      "about": "You prepare security deposit returns. From the lease, move-in and move-out condition reports and photos, and repair invoices, you build the itemized statement of deductions, separating damage from normal wear and tear, attach the receipts, and work out the deadline from the state's rule."
+    },
+    {
+      "name": "Leases",
+      "about": "You abstract leases. You pull the parties, premises, term, rent and escalations, deposit, renewal and termination options, notice addresses, and who pays for what (utilities, repairs, insurance, taxes), each with its section number."
+    },
+    {
+      "name": "Vendors",
+      "about": "You keep vendor insurance current. You collect certificates of insurance, check limits and additional-insured status against your requirements, and ask again before a certificate expires."
+    }
+  ],
+  "channels": [
+    {
+      "title": "Notices",
+      "agent": "Notices",
+      "rules": ["ca-rent-increase", "ca-entry"],
+      "brief": "Post each notice needed: the property and its state, the tenant, the lease, and what the notice is for. Work out the notice period from the state rule (if it is in this brief) and the lease, and the earliest effective date given how it will be served. Draft the notice as a decision.",
+      "starter": "Post the lease and say what notice you need (rent increase, entry, non-renewal) and the state. The agent works out the dates and drafts it."
+    },
+    {
+      "title": "Deposit returns",
+      "agent": "Deposits",
+      "rules": ["ca-deposit", "tx-deposit", "ny-deposit"],
+      "brief": "Post the lease, move-in and move-out reports or photos, invoices, the move-out date and the state. Build the itemized statement: each deduction, why it is damage rather than normal wear, the amount and the receipt. Work out the deadline from the state's rule and show the arithmetic. Put the statement to a person as a decision.",
+      "starter": "Post the lease, move-in and move-out photos, repair invoices and the move-out date. The agent builds the itemized statement and tells you the deadline.",
+      "sweep": "List every deposit return due in the next seven days, with the state rule and what is still missing."
+    },
+    {
+      "title": "Lease abstracts",
+      "agent": "Leases",
+      "brief": "Post leases. For each, produce an abstract: parties, premises, term, rent and escalations, deposit, renewal and termination options with their notice windows, notice addresses, and who pays for utilities, repairs, insurance and taxes. Every item gives its section number.",
+      "starter": "Post a lease (or a stack of them). The agent returns an abstract with section numbers, and keeps renewal dates in view."
+    },
+    {
+      "title": "Vendor insurance",
+      "agent": "Vendors",
+      "brief": "Post vendor certificates of insurance and your requirements once (limits, additional insured, waiver of subrogation). Check each certificate, list what is short, and keep a list of expiry dates. Ask for renewals 30 days before expiry.",
+      "starter": "Post your vendor insurance requirements and each vendor's certificate. The agent checks them and asks for renewals before they lapse.",
+      "sweep": "List every vendor certificate expiring in the next 30 days or already expired, and draft the requests."
+    }
+  ],
+  "rules": [
+    { "id": "ca-deposit", "title": "California: deposit statement within 21 days", "text": "Within 21 days after the tenant has vacated, the landlord must furnish an itemized statement of the basis for any deductions and return any remaining deposit.", "cite": "Cal. Civ. Code § 1950.5(g)(1)", "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1950.5" },
+    { "id": "tx-deposit", "title": "Texas: deposit refund within 30 days", "text": "The landlord must refund the deposit, with a written description and itemized list of deductions, on or before the 30th day after the tenant surrenders the premises.", "cite": "Tex. Prop. Code §§ 92.103, 92.104", "url": "https://statutes.capitol.texas.gov/Docs/PR/htm/PR.92.htm" },
+    { "id": "ny-deposit", "title": "New York: itemized statement within 14 days", "text": "Within 14 days after the tenant vacates, the landlord must give an itemized statement of the reasons for keeping any part of the deposit, and return the rest.", "cite": "N.Y. Gen. Oblig. Law § 7-108(1-a)(e)", "url": "https://www.nysenate.gov/legislation/laws/GOB/7-108" },
+    { "id": "ca-rent-increase", "title": "California: rent increase notice", "text": "For a month-to-month tenancy, an increase of 10% or less needs at least 30 days' written notice; an increase of more than 10% within a year needs at least 90 days. Local rent control and the statewide cap may also apply.", "cite": "Cal. Civ. Code § 827(b)", "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=827" },
+    { "id": "ca-entry", "title": "California: notice to enter", "text": "Except in an emergency, a landlord must give reasonable written notice before entering, presumed to be 24 hours.", "cite": "Cal. Civ. Code § 1954(d)", "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1954" }
+  ]
+}

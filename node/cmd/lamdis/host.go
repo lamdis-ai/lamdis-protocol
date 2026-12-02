@@ -56,6 +56,7 @@ func cmdHost(ctx context.Context, args []string) error {
 			Redirect: envOr("LAMDIS_SIGNIN_REDIRECT", "http://localhost"+*addr+"/app"),
 		},
 		MaxAccounts: *maxAccounts,
+		Inbound:     api.InboundFromEnv(),
 		PublicBase:  strings.TrimSuffix(envOr("LAMDIS_SIGNIN_REDIRECT", ""), "/app"),
 		Mail:        api.MailerFromEnv(),
 		Guests:      *guests,
