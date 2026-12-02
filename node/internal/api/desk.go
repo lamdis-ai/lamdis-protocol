@@ -67,19 +67,17 @@ func (h *Host) deskIntake(ctx context.Context, acct *Account, d desk.Settings, t
 		h.claimNote(ctx, acct, d.Channel, "A reply that does not match any open "+w.Noun+": "+sorted.Summary+" Open the desk to put it on the right one.")
 		return nil
 	}
+	// Read first, so a record never shows up half-read.
+	facts, kinds, err := eng.Read(ctx, w, docs, texts, text)
+	if err != nil {
+		return err
+	}
 	var rec *desk.Record
 	if sorted.Record == "" {
 		rec, err = st.New(d, now)
-		if err != nil {
-			return err
-		}
 	} else {
 		rec, err = st.Get(sorted.Record)
-		if err != nil {
-			return err
-		}
 	}
-	facts, kinds, err := eng.Read(ctx, w, docs, texts, text)
 	if err != nil {
 		return err
 	}

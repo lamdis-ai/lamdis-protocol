@@ -941,12 +941,23 @@ function claimSheet(id){var s=sheet('<header><h2 id="c-title">Claim</h2><p id="c
   api("/app/api/claims/"+encodeURIComponent(id)).then(draw)}
 /* Desks: every desk in the account, its queue, and one record. */
 function lab(x){return String(x||"").replace(/_/g," ")}
-function desksSheet(){var s=sheet('<header><h2>Desks</h2><p>Each desk turns what arrives in its channel into records, with deadlines and the emails that move them.</p></header><section id="dk-list"><p class="hint">Loading…</p></section><footer><span class="spacer"></span><button class="btn" data-x>Close</button></footer>');
-  s.querySelector("[data-x]").onclick=closeSheet;
+function desksSheet(){var s=sheet('<header><h2>Desks</h2><p>Each desk turns what arrives in its channel into records, with deadlines and the emails that move them.</p></header><section id="dk-list"><p class="hint">Loading…</p></section><footer><button class="btn" id="dk-ext">Fill portals from Chrome</button><span class="spacer"></span><button class="btn" data-x>Close</button></footer>');
+  s.querySelector("[data-x]").onclick=closeSheet;s.querySelector("#dk-ext").onclick=extensionSheet;
   api("/app/api/desks").then(function(d){var L=s.querySelector("#dk-list");var ds=d.desks||[];
     if(!ds.length){L.innerHTML='<p class="hint">No desks yet. <a href="#" id="dk-setup">Set up your industry</a> to get them.</p>';L.querySelector("#dk-setup").onclick=function(e){e.preventDefault();packSheet("")};return}
     L.innerHTML='<div class="list">'+ds.map(function(x){return '<button class="choice" data-dk="'+esc(x.channel)+'" data-kind="'+esc(x.kind)+'"><b>'+esc(x.title)+'</b><span>'+x.open+' open'+(x.late?' · <span style="color:#9E2418">'+x.late+' past a deadline</span>':'')+(x.missing?' · '+x.missing+' missing documents':'')+'</span></button>'}).join("")+'</div>';
     L.querySelectorAll("[data-dk]").forEach(function(b){b.onclick=function(){b.getAttribute("data-kind")==="claims"?claimsDesk():deskSheet(b.getAttribute("data-dk"))}})})}
+function extensionSheet(){var s=sheet('<header><h2>Fill portals from Chrome</h2><p>Lamdis Fill reads the form on any portal you have open (a carrier, a lender, a utility, a TMS) and types in the values from one of your records. It never submits, and it can only type what the record already says. Works in Chrome and Edge on Mac and Windows.</p></header><section>'+
+  '<ol class="small" style="padding-left:1.1rem;line-height:1.7"><li><a href="https://lamdis.ai/lamdis-fill.zip">Download Lamdis Fill</a> and unzip it.</li><li>Open <b>chrome://extensions</b> (or edge://extensions), turn on <b>Developer mode</b>, and choose <b>Load unpacked</b>, then the unzipped folder.</li><li>Create a key below and paste it into the extension.</li><li>On any portal, click the Lamdis icon, pick the record, and press <b>Fill this page</b>.</li></ol>'+
+  '<button class="btn solid" id="ex-new">Create a connection key</button><div id="ex-key" style="margin-top:.8rem"></div><label class="f">Keys in use</label><div id="ex-list" class="list"></div></section><footer><button class="btn" id="ex-back">← Desks</button><span class="spacer"></span><button class="btn" data-x>Close</button></footer>');
+  s.querySelector("[data-x]").onclick=closeSheet;s.querySelector("#ex-back").onclick=desksSheet;
+  var list=function(){api("/app/api/extension/keys").then(function(d){var L=s.querySelector("#ex-list");var ks=d.keys||[];
+    L.innerHTML=ks.length?ks.map(function(k){return '<div class="ln"><span>'+esc(k.label)+' <span class="small muted">made '+esc(k.created.slice(0,10))+(k.used?', last used '+esc(k.used):'')+'</span></span><button class="edit" data-rv="'+esc(k.id)+'">Remove</button></div>'}).join(""):'<span class="sub">None yet.</span>';
+    L.querySelectorAll("[data-rv]").forEach(function(b){b.onclick=function(){api("/app/api/extension/revoke",{id:b.getAttribute("data-rv")}).then(list)}})})};list();
+  s.querySelector("#ex-new").onclick=function(){var lbl=prompt("Name this browser (so you can remove its key later):","Chrome at work");if(lbl===null)return;
+    api("/app/api/extension/key",{label:lbl}).then(function(r){if(r.error){alert(r.error);return}
+      s.querySelector("#ex-key").innerHTML='<p class="small">Copy this now; it is shown once.</p><input class="mono" readonly value="'+esc(r.key)+'" onclick="this.select()"><button class="btn sm" id="ex-copy" style="margin-top:.4rem">Copy</button>';
+      s.querySelector("#ex-copy").onclick=function(){try{navigator.clipboard.writeText(r.key);this.textContent="Copied"}catch(e){}};list()})}}
 function deskSheet(ch){var s=sheet('<header><h2 id="dq-t">Desk</h2><p id="dq-sub">Loading…</p></header><section id="dq-body"></section><footer><button class="btn" id="dq-back">← Desks</button><button class="btn" id="dq-set">Settings</button><button class="btn" id="dq-new">+ New by hand</button><span class="spacer"></span><button class="btn" data-x>Close</button></footer>');
   s.classList.add("wide");s.querySelector("[data-x]").onclick=closeSheet;s.querySelector("#dq-back").onclick=desksSheet;
   api("/app/api/desk/"+encodeURIComponent(ch)).then(function(d){if(d.error){alert(d.error);return}var w=d.desk.workflow;

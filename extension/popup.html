@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;width:340px;margin:0;color:#1A1814;background:#FFFCF6}
+header{display:flex;align-items:center;gap:.5rem;padding:.8rem 1rem;border-bottom:1px solid #E4DACB;font-weight:800}
+header img{width:20px;height:20px}main{padding:.9rem 1rem}label{display:block;font-size:12px;color:#5C564D;margin:.6rem 0 .25rem}
+select,input{width:100%;box-sizing:border-box;padding:.5rem;border:1px solid #CBBFAC;border-radius:8px;font:inherit;background:#fff}
+button{margin-top:.8rem;width:100%;padding:.6rem;border:0;border-radius:10px;background:#1A1814;color:#fff;font:600 14px inherit;cursor:pointer}
+button.ghost{background:none;color:#5C564D;border:1px solid #CBBFAC}button:disabled{opacity:.5}
+.msg{margin-top:.8rem;font-size:13px;color:#423D36;white-space:pre-line}.err{color:#9E2418}.ok{color:#14603A}a{color:#1A47C9}
+.small{font-size:12px;color:#5C564D}</style></head><body>
+<header><img src="icon32.png" alt="">Lamdis Fill</header>
+<main>
+  <div id="connect" hidden>
+    <p class="small">Connect this browser to your Lamdis workspace. In Lamdis, open <b>Desks → Fill portals from Chrome</b> and create a key, then paste it here.</p>
+    <label for="key">Connection key</label><input id="key" placeholder="lx.…" autocomplete="off">
+    <button id="save">Connect</button>
+  </div>
+  <div id="ready" hidden>
+    <label for="rec">Fill from</label><select id="rec"></select>
+    <button id="fill">Fill this page</button>
+    <div class="msg" id="msg"></div>
+    <p class="small" style="margin-top:1rem">Lamdis types only what the record says, never submits, and highlights what it filled. Check every box before you send. <a href="#" id="forget">Disconnect</a></p>
+  </div>
+</main><script src="popup.js"></script></body></html>

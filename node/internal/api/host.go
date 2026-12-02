@@ -340,6 +340,7 @@ func (h *Host) load(id, email string) (*Account, error) {
 	h.registerCases(acct, mux)
 	h.registerClaims(acct, mux)
 	h.registerDesks(acct, mux)
+	h.registerFill(acct, mux)
 	h.wireClaims(acct)
 	acct.mux = mux
 
@@ -497,6 +498,9 @@ func (h *Host) resolve(r *http.Request) (*Account, error) {
 		return nil, fmt.Errorf("start first")
 	}
 	if id, ok := h.readGuest(tok); ok {
+		return h.load(id, "")
+	}
+	if id, ok := h.readExtensionKey(tok); ok {
 		return h.load(id, "")
 	}
 	if id, ok := h.readSession(tok); ok {
