@@ -1834,6 +1834,7 @@ function arriving(){var q="",jn="";try{var sp0=new URLSearchParams(location.sear
   var vw="",bl="";try{var q0=new URLSearchParams(location.search);vw=q0.get("view")||"";bl=q0.get("billing")||""}catch(e){}
   if(bl){history.replaceState(null,"",location.pathname+"#today");api("/app/api/billing/confirm",{session:bl}).then(function(r){go("today").then(function(){if(r.error)alert(r.error);else alert("You are on the "+r.plan.name+" plan. Thank you.");desksSheet()})});return true}
   if(vw==="claims"){history.replaceState(null,"",location.pathname+"#today");go("today").then(function(){claimsDesk()});return true}
+  if(vw==="setup"){history.replaceState(null,"",location.pathname+"#today");go("today").then(function(){packSheet("")});return true}
   if(vw==="desks"){history.replaceState(null,"",location.pathname+"#today");go("today").then(function(){desksSheet()});return true}
   if(pk){history.replaceState(null,"",location.pathname+"#today");go("today").then(function(){packSheet(pk)});return true}
   if(jn){history.replaceState(null,"",location.pathname+"#today");
