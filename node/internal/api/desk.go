@@ -21,7 +21,7 @@ import (
 
 func (h *Host) deskEngine(acct *Account) *desk.Engine {
 	ce := h.engine(acct)
-	return &desk.Engine{NewModel: ce.NewModel, Spent: ce.Spent}
+	return &desk.Engine{NewModel: h.textModel(ce.NewModel), Spent: ce.Spent}
 }
 
 // deskIntake reads one message into a desk. It runs in the background.

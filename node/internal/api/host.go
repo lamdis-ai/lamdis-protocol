@@ -50,6 +50,12 @@ type Host struct {
 	StripeKey string
 	// StripeBase replaces https://api.stripe.com (tests).
 	StripeBase string
+	// TextModel, when set (LAMDIS_TEXT_MODEL, e.g. us.amazon.ergo-1.0), is
+	// a Bedrock text model used for the desks' text-only steps; OCR turns on
+	// Textract for photos (LAMDIS_OCR=textract). Empty keeps the case model.
+	TextModel string
+	OCR       bool
+	AWSRegion string
 	// NewCaseModel replaces the case model (tests).
 	NewCaseModel func(maxTokens int) agent.Model
 	// Model is the default model id for new accounts.

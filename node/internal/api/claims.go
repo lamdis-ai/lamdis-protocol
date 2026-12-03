@@ -17,6 +17,7 @@ import (
 	"github.com/lamdis-ai/lamdis-protocol/node/internal/cases"
 	"github.com/lamdis-ai/lamdis-protocol/node/internal/claims"
 	"github.com/lamdis-ai/lamdis-protocol/node/internal/desk"
+	"github.com/lamdis-ai/lamdis-protocol/node/internal/docs"
 	protolog "github.com/lamdis-ai/lamdis-protocol/node/internal/log"
 )
 
@@ -39,7 +40,52 @@ func (h *Host) outbox() RawSender {
 
 func (h *Host) claimsEngine(acct *Account) *claims.Engine {
 	ce := h.engine(acct)
-	return &claims.Engine{NewModel: ce.NewModel, Spent: ce.Spent}
+	return &claims.Engine{NewModel: h.textModel(ce.NewModel), Spent: ce.Spent}
+}
+
+// textModel is the model for text-only structured steps: the Bedrock text
+// model when one is configured, else the case model.
+func (h *Host) textModel(fallback func(int) agent.Model) func(int) agent.Model {
+	if h.NewCaseModel != nil || h.TextModel == "" {
+		return fallback
+	}
+	return func(max int) agent.Model {
+		b := agent.NewBedrock(h.TextModel, h.AWSRegion)
+		if b == nil {
+			return fallback(max)
+		}
+		b.MaxTokens = max + 2000 // room for the model's own reasoning
+		return b
+	}
+}
+
+// transcribe turns one document into text as cheaply as it can be done
+// well: text files as they are, PDFs from their text layer, photos through
+// Textract, and only what is left through the vision model.
+func (h *Host) transcribe(ctx context.Context, acct *Account, ce *cases.Engine, d claims.Doc) (string, string, error) {
+	data, typ, _, err := readAccountFile(acct.Dir, d.ID)
+	if err != nil {
+		return "", "", err
+	}
+	if typ == "" {
+		typ = d.Type
+	}
+	switch {
+	case strings.HasPrefix(typ, "text/"):
+		return string(data), "text", nil
+	case typ == "application/pdf":
+		if t, _, ok := docs.PDFText(data); ok {
+			return t, "pdf-text", nil
+		}
+	case strings.HasPrefix(typ, "image/") && h.OCR && (typ == "image/png" || typ == "image/jpeg"):
+		if t, err := docs.NewTextract(h.AWSRegion).Read(ctx, data); err == nil {
+			return t, "ocr", nil
+		} else {
+			h.logf("claims: %s: textract on %s: %v", acct.ID, d.Name, err)
+		}
+	}
+	t, err := ce.Transcribe(ctx, &cases.Case{}, cases.Doc{ID: d.ID, Name: d.Name, Type: d.Type})
+	return t, "vision", err
 }
 
 // readDocs transcribes files for the claim reader.
@@ -57,11 +103,12 @@ func (h *Host) readDocs(ctx context.Context, acct *Account, docs []claims.Doc) m
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			t, err := ce.Transcribe(ctx, &cases.Case{}, cases.Doc{ID: d.ID, Name: d.Name, Type: d.Type})
+			t, how, err := h.transcribe(ctx, acct, ce, d)
 			if err != nil {
 				h.logf("claims: %s: could not read %s: %v", acct.ID, d.Name, err)
 				return
 			}
+			h.logf("claims: %s: read %s by %s (%d chars)", acct.ID, d.Name, how, len(t))
 			cases.For(acct.Dir).PutText("claims", d.ID, t)
 			mu.Lock()
 			out[d.ID] = t
