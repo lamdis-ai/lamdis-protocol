@@ -34,10 +34,10 @@ type Plan struct {
 
 // Plans are what lamdis.ai/pricing/ lists.
 var Plans = []Plan{
-	{ID: "free", Name: "Free", Cases: 5, People: 1},
-	{ID: "pro", Name: "Pro", Cents: 1900, Cases: 100, People: 1},
-	{ID: "team", Name: "Team", Cents: 4900, Cases: 400, People: 5},
-	{ID: "business", Name: "Business", Cents: 19900, Cases: 2000, People: 25},
+	{ID: "free", Name: "Free", Cases: 25, People: 1},
+	{ID: "pro", Name: "Pro", Cents: 1900, Cases: 500, People: 1},
+	{ID: "team", Name: "Team", Cents: 4900, Cases: 2000, People: 5},
+	{ID: "business", Name: "Business", Cents: 19900, Cases: 10000, People: 25},
 }
 
 func planByID(id string) Plan {

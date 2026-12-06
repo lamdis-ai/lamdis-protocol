@@ -70,14 +70,14 @@ func TestBilling(t *testing.T) {
 		json.Unmarshal(w.Body.Bytes(), &v)
 		return w.Code, v
 	}
-	// Five free cases, then a stop.
-	for i := 0; i < 5; i++ {
+	// 25 free cases, then a stop.
+	for i := 0; i < 25; i++ {
 		if c, v := call("/app/api/desk/"+ch+"/new", "{}"); c != 200 {
 			t.Fatalf("case %d: %d %v", i+1, c, v)
 		}
 	}
-	if c, v := call("/app/api/desk/"+ch+"/new", "{}"); c != http.StatusPaymentRequired || !strings.Contains(v["error"].(string), "5 cases") {
-		t.Fatalf("sixth case: %d %v", c, v)
+	if c, v := call("/app/api/desk/"+ch+"/new", "{}"); c != http.StatusPaymentRequired || !strings.Contains(v["error"].(string), "25 cases") {
+		t.Fatalf("case 26: %d %v", c, v)
 	}
 	// Guests must save their workspace before paying.
 	if c, _ := call("/app/api/billing/checkout", `{"plan":"team"}`); c != 400 {
