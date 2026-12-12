@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Lamdis Fill",
-  "version": "1.0.0",
-  "description": "Fill portal forms from your Lamdis records. Every value comes from the record; you check it and submit.",
+  "version": "1.1.0",
+  "description": "Fill carrier and portal forms from your Lamdis records, and save each carrier's quote to compare. You check every box and submit.",
   "action": { "default_popup": "popup.html", "default_icon": { "16": "icon16.png", "32": "icon32.png", "48": "icon48.png", "128": "icon128.png" } },
   "icons": { "16": "icon16.png", "32": "icon32.png", "48": "icon48.png", "128": "icon128.png" },
   "permissions": ["activeTab", "scripting", "storage"],

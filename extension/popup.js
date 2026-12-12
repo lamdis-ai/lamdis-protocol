@@ -91,4 +91,23 @@ $("fill").onclick = async () => {
   } catch (e) { say("Could not fill this page: " + e.message, "err"); }
   finally { $("fill").disabled = false; }
 };
+// Runs in the page (every frame): the words a person can see.
+function pageText() { return (document.body && document.body.innerText || "").slice(0, 30000); }
+
+$("quote").onclick = async () => {
+  const { key } = await chrome.storage.local.get("key");
+  const ref = $("rec").value; await chrome.storage.local.set({ last: ref });
+  if (!ref.startsWith("rec:")) { say("Quotes are saved to desk records. Pick a quote request or submission.", "err"); return; }
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  $("quote").disabled = true; say("Reading the quote…");
+  try {
+    const frames = await chrome.scripting.executeScript({ target: { tabId: tab.id, allFrames: true }, func: pageText });
+    const text = frames.map((f) => f.result || "").join("\n").slice(0, 60000);
+    const d = await api("/app/api/fill/quote", key, { ref, page: tab.title || "", url: tab.url || "", text });
+    if (d.error) { say(d.error, "err"); return; }
+    const q = d.quote;
+    say(`Saved: ${q.carrier} ${q.premium}${q.term ? " " + q.term : ""}${q.number ? " (quote " + q.number + ")" : ""}.\n${d.quotes} quote${d.quotes === 1 ? "" : "s"} on this record. Compare them and send the client their options in Lamdis.`, "ok");
+  } catch (e) { say("Could not read this page: " + e.message, "err"); }
+  finally { $("quote").disabled = false; }
+};
 init();

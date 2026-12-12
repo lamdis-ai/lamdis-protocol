@@ -1,0 +1,194 @@
+{
+ "id": "insurance-personal",
+ "title": "Home and auto",
+ "noun": "quote request",
+ "about": "An independent agency quoting personal lines: home, auto, renters and umbrella. Building the household profile from what the client sends, collecting what is missing, quoting several carriers and sending the client the options.",
+ "fields": [
+  {
+   "name": "client_name",
+   "label": "Client",
+   "desc": "the named insured's full name",
+   "required": true
+  },
+  {
+   "name": "contact_email",
+   "label": "Email",
+   "desc": "the client's email address",
+   "type": "email",
+   "required": true
+  },
+  {
+   "name": "phone",
+   "label": "Phone",
+   "desc": "the client's phone number"
+  },
+  {
+   "name": "address",
+   "label": "Address",
+   "desc": "the home or garaging address"
+  },
+  {
+   "name": "date_of_birth",
+   "label": "Date of birth",
+   "desc": "the named insured's date of birth",
+   "type": "date"
+  },
+  {
+   "name": "lines",
+   "label": "Coverage wanted",
+   "desc": "what the client wants quoted: home, auto, renters, condo, umbrella, bundle",
+   "required": true
+  },
+  {
+   "name": "effective_date",
+   "label": "Effective date",
+   "desc": "when the new policy should start, often the current policy's renewal date",
+   "type": "date",
+   "required": true
+  },
+  {
+   "name": "current_carrier",
+   "label": "Current carrier",
+   "desc": "the insurer on the current policy"
+  },
+  {
+   "name": "current_premium",
+   "label": "Current premium",
+   "desc": "what the client pays now",
+   "type": "money"
+  },
+  {
+   "name": "drivers",
+   "label": "Drivers",
+   "desc": "each driver in the household: name, date of birth, license number and state, accidents or tickets"
+  },
+  {
+   "name": "vehicles",
+   "label": "Vehicles",
+   "desc": "each vehicle: year, make, model and VIN"
+  },
+  {
+   "name": "year_built",
+   "label": "Year built",
+   "desc": "the year the home was built",
+   "type": "number"
+  },
+  {
+   "name": "square_feet",
+   "label": "Square feet",
+   "desc": "the home's living area in square feet",
+   "type": "number"
+  },
+  {
+   "name": "roof_year",
+   "label": "Roof year",
+   "desc": "the year the roof was last replaced",
+   "type": "number"
+  },
+  {
+   "name": "construction",
+   "label": "Construction",
+   "desc": "frame, masonry, brick veneer; stories; basement"
+  },
+  {
+   "name": "claims",
+   "label": "Claims (5 years)",
+   "desc": "home and auto claims in the last five years, or that there were none"
+  }
+ ],
+ "docs": [
+  {
+   "key": "dec_page",
+   "label": "Current declarations page(s)",
+   "required": true
+  },
+  {
+   "key": "licenses",
+   "label": "Driver's licenses for every driver"
+  },
+  {
+   "key": "registrations",
+   "label": "Vehicle registrations or VINs"
+  }
+ ],
+ "deadlines": [
+  {
+   "key": "quote_by",
+   "label": "Quotes to the client by",
+   "from": "effective_date",
+   "days": -7,
+   "rule": "A week before the start date leaves time to compare and bind without a lapse.",
+   "met_by": [
+    "quoted",
+    "bound",
+    "lost"
+   ]
+  },
+  {
+   "key": "effective",
+   "label": "Coverage starts",
+   "from": "effective_date",
+   "rule": "The date the new policy must be in force.",
+   "met_by": [
+    "bound",
+    "lost"
+   ]
+  }
+ ],
+ "statuses": [
+  "intake",
+  "collecting",
+  "ready_to_quote",
+  "quoted",
+  "bound",
+  "lost"
+ ],
+ "closed": [
+  "bound",
+  "lost"
+ ],
+ "drafts": [
+  {
+   "key": "request_info",
+   "label": "Ask the client for what is missing",
+   "to": "contact_email",
+   "status": "collecting",
+   "subject": "A few things so we can quote your {{lines}}",
+   "body": "Hi {{client_name}},\n\nThanks for letting us shop your {{lines}}. To get you real prices from several companies, we still need:\n\n{{missing}}\n\nA photo of your current declarations page answers most of it. Just reply to this email with it attached.\n\nThanks,\n{{sender}}"
+  },
+  {
+   "key": "proposal",
+   "label": "Send the client their quotes",
+   "to": "contact_email",
+   "status": "quoted",
+   "subject": "Your {{lines}} quotes",
+   "body": "Hi {{client_name}},\n\nHere is what we found for your {{lines}} starting {{effective_date}}, lowest first:\n\n{{quotes}}\n\nYou pay {{current_premium}} now. Reply with the one you want and we will set it up so there is no gap in coverage.\n\nThanks,\n{{sender}}"
+  }
+ ],
+ "followups": [
+  {
+   "key": "request_info_again",
+   "draft": "request_info",
+   "every": 2,
+   "while": "missing",
+   "max": 3
+  }
+ ],
+ "replies": [
+  {
+   "kind": "client_sent",
+   "desc": "the client sent documents or answers",
+   "status": "collecting"
+  },
+  {
+   "kind": "client_chose",
+   "desc": "the client picked a quote",
+   "status": "quoted"
+  },
+  {
+   "kind": "client_declined",
+   "desc": "the client is not switching",
+   "status": "lost"
+  }
+ ]
+}

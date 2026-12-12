@@ -286,7 +286,7 @@ func (h *Host) registerDesks(acct *Account, mux *http.ServeMux) {
 		}
 		writeJSON(w, map[string]any{"record": rec, "workflow": d.Workflow, "deadlines": rec.Deadlines(d.Workflow, now),
 			"missing_docs": rec.MissingDocs(d.Workflow), "missing_fields": rec.MissingFields(d.Workflow),
-			"docs": docs, "drafts": drafts, "due": due, "can_send": h.outbox() != nil, "title": rec.Title(d.Workflow)})
+			"docs": docs, "drafts": drafts, "due": due, "quotes": rec.SortedQuotes(), "can_send": h.outbox() != nil, "title": rec.Title(d.Workflow)})
 	}
 
 	// GET /app/api/desks: every desk with its queue.
@@ -485,6 +485,30 @@ func (h *Host) registerDesks(acct *Account, mux *http.ServeMux) {
 					x.Docs[i].Kind = k
 				}
 			}
+			return nil
+		})
+		if err != nil {
+			failErr(w, err)
+			return
+		}
+		full(w, rec, d)
+	})
+	mux.HandleFunc("POST /app/api/record/{id}/quote/{qid}/remove", func(w http.ResponseWriter, r *http.Request) {
+		_, d, ok := load(w, r)
+		if !ok {
+			return
+		}
+		now := h.now()
+		rec, err := st.Update(r.PathValue("id"), now, func(x *desk.Record) error {
+			kept := x.Quotes[:0]
+			for _, q := range x.Quotes {
+				if q.ID == r.PathValue("qid") {
+					x.Log(now, "Quote removed: "+q.Carrier+" "+q.Premium+", by "+actorLabel(r)+".")
+					continue
+				}
+				kept = append(kept, q)
+			}
+			x.Quotes = kept
 			return nil
 		})
 		if err != nil {

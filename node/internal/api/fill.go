@@ -427,4 +427,154 @@ func (h *Host) registerFill(acct *Account, mux *http.ServeMux) {
 		}
 		writeJSON(w, map[string]any{"values": vals, "labels": labels})
 	})
+	// POST /app/api/fill/quote: the extension sends the text of a carrier's
+	// quote page; the price on it is saved to the record.
+	mux.HandleFunc("POST /app/api/fill/quote", func(w http.ResponseWriter, r *http.Request) {
+		var in struct {
+			Ref  string `json:"ref"`
+			Page string `json:"page"`
+			URL  string `json:"url"`
+			Text string `json:"text"`
+		}
+		if json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&in) != nil || in.Ref == "" {
+			fail(w, http.StatusBadRequest, "ref and text are required")
+			return
+		}
+		if !strings.HasPrefix(in.Ref, "rec:") {
+			fail(w, http.StatusBadRequest, "Quotes are saved to desk records.")
+			return
+		}
+		in.Text = strings.TrimSpace(in.Text)
+		if len(in.Text) < 20 {
+			fail(w, http.StatusBadRequest, "There is no quote on this page to read.")
+			return
+		}
+		if len(in.Text) > 60000 {
+			in.Text = in.Text[:60000]
+		}
+		st := desk.For(acct.Dir)
+		id := strings.TrimPrefix(in.Ref, "rec:")
+		rec, err := st.Get(id)
+		if err != nil {
+			fail(w, http.StatusNotFound, "That record is closed or gone.")
+			return
+		}
+		d, ok := st.Desk(rec.Channel)
+		if !ok || d.Workflow.IsClosed(rec.Status) {
+			fail(w, http.StatusNotFound, "That record is closed or gone.")
+			return
+		}
+		ctx, cancel := context.WithTimeout(r.Context(), 90*time.Second)
+		defer cancel()
+		q, err := h.readQuote(ctx, acct, in.Page, in.URL, in.Text)
+		if err != nil {
+			fail(w, http.StatusBadGateway, "Could not read this page: "+err.Error())
+			return
+		}
+		if q == nil {
+			fail(w, http.StatusUnprocessableEntity, "No premium on this page. Open the page that shows the quoted price, then try again.")
+			return
+		}
+		now := h.now()
+		q.ID, q.At, q.By = newQuoteID(), now.UTC().Format(time.RFC3339), actorLabel(r)
+		q.Source = strings.TrimSpace(in.Page + " " + in.URL)
+		rec, err = st.Update(id, now, func(x *desk.Record) error {
+			kept := x.Quotes[:0]
+			for _, o := range x.Quotes {
+				// A second read of the same quote replaces the first.
+				if !(o.Number != "" && o.Number == q.Number) && !(strings.EqualFold(o.Carrier, q.Carrier) && o.Premium == q.Premium) {
+					kept = append(kept, o)
+				}
+			}
+			x.Quotes = append(kept, *q)
+			x.Log(now, "Quote saved: "+q.Carrier+" "+q.Premium+", by "+actorLabel(r)+".")
+			return nil
+		})
+		if err != nil {
+			fail(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		writeJSON(w, map[string]any{"quote": q, "quotes": len(rec.Quotes)})
+	})
+}
+
+func newQuoteID() string {
+	b := make([]byte, 6)
+	rand.Read(b)
+	return "q" + hex.EncodeToString(b)
+}
+
+var quoteSpec = agent.ToolSpec{Name: "submit_quote", Description: "Report the quote on the page. Call exactly once.",
+	Parameters: map[string]any{"type": "object", "required": []string{"found"}, "properties": map[string]any{
+		"found":         map[string]any{"type": "boolean", "description": "true only if the page shows a quoted premium"},
+		"carrier":       map[string]any{"type": "string", "description": "the insurance company quoting, as the page names it"},
+		"premium":       map[string]any{"type": "string", "description": "the total premium exactly as printed, e.g. $1,284.00"},
+		"premium_words": map[string]any{"type": "string", "description": "the exact words on the page that give the premium, copied character for character"},
+		"term":          map[string]any{"type": "string", "description": "the period the premium covers as printed (per year, 6 months, monthly), or empty"},
+		"number":        map[string]any{"type": "string", "description": "the quote or reference number as printed, or empty"},
+		"deductible":    map[string]any{"type": "string", "description": "the deductible as printed, or empty"},
+		"coverages":     map[string]any{"type": "array", "items": map[string]any{"type": "string"}, "description": "the main limits, each copied from the page as printed (e.g. Dwelling $410,000)"},
+	}}}
+
+// squash makes text comparable: lower case, single spaces.
+func squash(s string) string { return strings.Join(strings.Fields(strings.ToLower(s)), " ") }
+
+// readQuote finds the quote on a carrier page. Every value must appear on the
+// page; anything that does not is dropped, and without a premium there is no quote.
+func (h *Host) readQuote(ctx context.Context, acct *Account, page, url, text string) (*desk.Quote, error) {
+	sys := "You read an insurance carrier's quote page. Report the quoted premium and the details printed with it. Copy every value exactly as the page prints it. If the page shows no quoted premium (a form, an error, a login page), set found to false. Never estimate or calculate a price."
+	user := "Page: " + page + "\nAddress: " + url + "\n\nText on the page:\n" + text
+	eng := h.deskEngine(acct)
+	v, err := structuredWith(ctx, eng.NewModel, eng.Spent, "quote", 1500, sys, user, quoteSpec)
+	if err != nil {
+		return nil, err
+	}
+	if f, _ := v["found"].(bool); !f {
+		return nil, nil
+	}
+	str := func(k string) string { x, _ := v[k].(string); return strings.TrimSpace(x) }
+	body := squash(text)
+	onPage := func(x string) bool { return x != "" && strings.Contains(body, squash(x)) }
+	q := &desk.Quote{Premium: str("premium"), Quote: str("premium_words")}
+	if !onPage(q.Premium) || desk.ParseMoney(q.Premium) <= 0 {
+		return nil, nil
+	}
+	if !onPage(q.Quote) || !strings.Contains(squash(q.Quote), squash(q.Premium)) {
+		q.Quote = ""
+	}
+	if c := str("carrier"); onPage(c) || (c != "" && strings.Contains(squash(page+" "+url), squash(c))) {
+		q.Carrier = c
+	} else {
+		q.Carrier = carrierFromURL(url)
+	}
+	for k, dst := range map[string]*string{"term": &q.Term, "number": &q.Number, "deductible": &q.Deductible} {
+		if x := str(k); onPage(x) {
+			*dst = x
+		}
+	}
+	var cov []string
+	list, _ := v["coverages"].([]any)
+	for _, it := range list {
+		if c, _ := it.(string); onPage(strings.TrimSpace(c)) && len(cov) < 8 {
+			cov = append(cov, strings.TrimSpace(c))
+		}
+	}
+	q.Coverages = strings.Join(cov, "; ")
+	return q, nil
+}
+
+// carrierFromURL names a quote by its site when the page does not name the carrier.
+func carrierFromURL(u string) string {
+	u = strings.TrimPrefix(strings.TrimPrefix(u, "https://"), "http://")
+	if i := strings.IndexAny(u, "/?#:"); i >= 0 {
+		u = u[:i]
+	}
+	parts := strings.Split(u, ".")
+	if len(parts) >= 2 {
+		return parts[len(parts)-2] + "." + parts[len(parts)-1]
+	}
+	if u == "" {
+		return "Unnamed carrier"
+	}
+	return u
 }

@@ -174,7 +174,7 @@ func (w Workflow) Validate() error {
 				}
 				continue
 			}
-			if n != "missing" && n != "sender" && n != "company" && n != "noun" && fields[n].Name == "" {
+			if n != "missing" && n != "quotes" && n != "sender" && n != "company" && n != "noun" && fields[n].Name == "" {
 				return fmt.Errorf("desk %s: draft %s names unknown field {{%s}}", w.ID, d.Key, n)
 			}
 		}
@@ -255,6 +255,22 @@ type Sent struct {
 	By      string   `json:"by"` // person | follow-up
 }
 
+// Quote is one carrier's price, read off the carrier's own quote page.
+// Every value on it is quoted from that page or left out.
+type Quote struct {
+	ID         string `json:"id"`
+	Carrier    string `json:"carrier"`
+	Premium    string `json:"premium"`
+	Term       string `json:"term,omitempty"`
+	Number     string `json:"number,omitempty"`
+	Deductible string `json:"deductible,omitempty"`
+	Coverages  string `json:"coverages,omitempty"`
+	Source     string `json:"source,omitempty"` // the page title and address it was read from
+	Quote      string `json:"quote,omitempty"`  // the words on that page that give the premium
+	At         string `json:"at"`
+	By         string `json:"by,omitempty"`
+}
+
 // Record is one case.
 type Record struct {
 	ID       string            `json:"id"`
@@ -267,6 +283,7 @@ type Record struct {
 	Edits    map[string]string `json:"edits,omitempty"` // draft key -> edited body
 	Events   []Event           `json:"events"`
 	Sent     []Sent            `json:"sent"`
+	Quotes   []Quote           `json:"quotes,omitempty"`
 	Alerts   []string          `json:"alerts,omitempty"`
 	Opened   string            `json:"opened"`
 	Updated  string            `json:"updated"`

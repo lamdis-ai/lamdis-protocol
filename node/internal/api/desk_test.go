@@ -86,8 +86,8 @@ func TestInsuranceIntakeDesk(t *testing.T) {
 		t.Fatal(err)
 	}
 	ch := res.Channels["New business"]
-	if res.Start != ch {
-		t.Fatal("setup should land on the new-business desk")
+	if res.Start != res.Channels["Home and auto"] {
+		t.Fatal("setup should land on the home and auto desk")
 	}
 	st := desk.For(acct.Dir)
 	if _, ok := st.Desk(res.Channels["Renewals"]); !ok {

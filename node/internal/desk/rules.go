@@ -217,6 +217,8 @@ func (r *Record) Render(w Workflow, s Settings, text string, now time.Time) stri
 				return "(nothing: the file is complete)"
 			}
 			return strings.Join(items, "\n")
+		case n == "quotes":
+			return r.QuoteTable()
 		case n == "sender":
 			if s.Sender != "" {
 				return s.Sender
@@ -307,4 +309,50 @@ func (r *Record) FollowUpDue(w Workflow, now time.Time) *Followup {
 		}
 	}
 	return nil
+}
+
+// SortedQuotes is the record's quotes, cheapest first; a quote whose
+// premium cannot be read goes last.
+func (r *Record) SortedQuotes() []Quote {
+	qs := append([]Quote(nil), r.Quotes...)
+	sort.SliceStable(qs, func(i, j int) bool {
+		a, b := ParseMoney(qs[i].Premium), ParseMoney(qs[j].Premium)
+		if (a > 0) != (b > 0) {
+			return a > 0
+		}
+		return a < b
+	})
+	return qs
+}
+
+// QuoteTable is the quotes written out for an email to the client.
+func (r *Record) QuoteTable() string {
+	qs := r.SortedQuotes()
+	if len(qs) == 0 {
+		return "(no quotes saved yet)"
+	}
+	var b strings.Builder
+	for i, q := range qs {
+		fmt.Fprintf(&b, "%d. %s: %s", i+1, q.Carrier, q.Premium)
+		if q.Term != "" {
+			b.WriteString(" " + q.Term)
+		}
+		var more []string
+		if q.Deductible != "" {
+			more = append(more, "deductible "+q.Deductible)
+		}
+		if q.Coverages != "" {
+			more = append(more, q.Coverages)
+		}
+		if q.Number != "" {
+			more = append(more, "quote "+q.Number)
+		}
+		if len(more) > 0 {
+			b.WriteString(" (" + strings.Join(more, "; ") + ")")
+		}
+		if i < len(qs)-1 {
+			b.WriteString("\n")
+		}
+	}
+	return b.String()
 }
