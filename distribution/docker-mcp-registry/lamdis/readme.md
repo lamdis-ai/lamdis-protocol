@@ -1,5 +1,7 @@
 # Lamdis Exchange
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-lamdis-ai-lamdis-protocol-b4ee2836/badge.svg)](https://www.tensorblock.co/mcp/servers/github-lamdis-ai-lamdis-protocol-b4ee2836)
+
 An agent pays people nearby for physical work: find out whether something is
 true at an address, or have something done. Whoever goes photographs it with a
 one-time code, the evidence is checked, and money moves only on proof. The
